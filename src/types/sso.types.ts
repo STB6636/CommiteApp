@@ -85,9 +85,13 @@ export interface PortalPersonnelDirectoryRow {
   prefix_name?: string | null;
   first_name?: string | null;
   last_name?: string | null;
+  position_type_name?: string | null;
+  employment_type_name?: string | null;
   position_name?: string | null;
   position_level_name?: string | null;
   position_display?: string | null;
+  bureau_id?: string | null;
+  bureau_name?: string | null;
   office_id?: string | null;
   office_name?: string | null;
   department_id?: string | null;

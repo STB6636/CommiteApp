@@ -1,0 +1,666 @@
+/* ============================================================================
+ * BMA Enterprise Design System V2.5 — Commite App BMA Pastel Orange Edition
+ * Palette: Warm Terracotta / BMA Pastel Orange (Light & Eye-Care Dark Mode)
+ * Font: Google Font Sarabun
+ * ============================================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* --- Core BMA Pastel Orange Brand Tokens (Light) --- */
+  --brand-0: #7C2D12;
+  --brand-1: #C2410C;
+  --brand-2: #F97316;
+
+  --bg: #FFF8F2;
+  --surface: #FFFFFF;
+  --surface2: #FFFBF7;
+  --border: #F5DFCE;
+  --text: #1E293B;
+  --muted: #64748B;
+
+  --thead: #FFF1E6;
+  --thead-tx: #7C2D12;
+  --rowhover: #FFF9F4;
+  --chip: #FFEDD5;
+  --chip-tx: #C2410C;
+
+  --sidebar-bg: linear-gradient(180deg, #7C2D12 0%, #B43D0C 52%, #EA580C 100%);
+  --header-bg: linear-gradient(120deg, #C2410C 0%, #EA580C 55%, #FB923C 100%);
+
+  /* Legacy / Shared BMA Aliases */
+  --bma-primary: #C2410C;
+  --bma-primary-hover: #9A3412;
+  --bma-primary-light: #FB923C;
+  --bma-primary-soft: rgba(234, 88, 12, 0.12);
+  --gold-bma: #F6DE51;
+
+  --bma-canvas: var(--bg);
+  --bma-surface-1: var(--surface);
+  --bma-surface-2: var(--surface2);
+  --bma-surface-info: #FFF1E6;
+  --bma-border: var(--border);
+  --bma-text-primary: var(--text);
+  --bma-text-secondary: #475569;
+  --bma-text-muted: var(--muted);
+
+  --bma-thead-bg: var(--thead);
+  --bma-thead-text: var(--thead-tx);
+  --bma-thead-border: var(--border);
+
+  --shadow-card: 0 4px 20px 0 rgba(194, 65, 12, 0.07);
+
+  /* BMA 2-Logo 3D Flip Loader Default Logos */
+  --logo-bma: url('https://pr-bangkok.com/wp-content/uploads/2025/06/231116_BMA-Emblem_Edited_Green-600x600.png');
+  --logo-dept: url('https://upload.wikimedia.org/wikipedia/commons/3/35/Patch_of_Bangkok_City_Law_Enforcement_Department.png');
+}
+
+/* ============================================================================
+ * Eye-Care Dark Mode (Deep Espresso / Warm Charcoal)
+ * ============================================================================ */
+html.dark {
+  color-scheme: dark;
+
+  --brand-0: #150F0B;
+  --brand-1: #EA580C;
+  --brand-2: #FB923C;
+
+  --bg: #150F0B;
+  --surface: #1F1712;
+  --surface2: #261C15;
+  --border: #3D2B20;
+  --text: #FFF7ED;
+  --muted: #B89F8D;
+
+  --thead: #2A1D15;
+  --thead-tx: #FDBA74;
+  --rowhover: #261A13;
+  --chip: #3B2112;
+  --chip-tx: #FDBA74;
+
+  --sidebar-bg: linear-gradient(180deg, #150F0B 0%, #221610 52%, #2E1D14 100%);
+  --header-bg: linear-gradient(120deg, #3A1B0C 0%, #5A2810 55%, #7C3515 100%);
+
+  --bma-primary: #FB923C;
+  --bma-primary-hover: #F97316;
+  --bma-primary-light: #FDBA74;
+  --bma-primary-soft: rgba(251, 146, 60, 0.16);
+
+  --bma-canvas: var(--bg);
+  --bma-surface-1: var(--surface);
+  --bma-surface-2: var(--surface2);
+  --bma-surface-info: rgba(234, 88, 12, 0.18);
+  --bma-border: var(--border);
+  --bma-text-primary: var(--text);
+  --bma-text-secondary: #FED7AA;
+  --bma-text-muted: var(--muted);
+
+  --bma-thead-bg: var(--thead);
+  --bma-thead-text: var(--thead-tx);
+  --bma-thead-border: var(--border);
+
+  --shadow-card: 0 12px 30px -4px rgba(0, 0, 0, 0.55);
+}
+
+/* ============================================================================
+ * Base Layout Helpers
+ * ============================================================================ */
+@layer base {
+  * {
+    font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+    box-sizing: border-box;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html.dark body {
+    background-color: var(--bg);
+    color: var(--text);
+  }
+}
+
+body.bma-modal-open {
+  overflow: hidden;
+}
+
+.commite-sidebar {
+  background: var(--sidebar-bg);
+}
+
+.commite-header {
+  background: var(--header-bg);
+}
+
+/* ============================================================================
+ * Cards, Inputs, Buttons & Project Tag Pills
+ * ============================================================================ */
+.bma-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  border-radius: 1rem;
+  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+}
+
+.bma-info-box {
+  background-color: var(--bma-surface-info);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+.bma-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #7C2D12;
+  margin-bottom: 0.35rem;
+}
+
+html.dark .bma-label {
+  color: #FDBA74;
+}
+
+.bma-input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text);
+  padding: 0.55rem 0.85rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  outline: none;
+}
+
+.bma-input:focus {
+  border-color: var(--brand-2);
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+}
+
+html.dark .bma-input {
+  background-color: var(--surface2);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+html.dark .bma-input:focus {
+  border-color: var(--brand-2);
+  box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.24);
+}
+
+.bma-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, #C2410C 0%, #EA580C 55%, #F97316 100%);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  padding: 0.55rem 1.05rem;
+  border: 1px solid transparent;
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bma-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 6px 18px rgba(234, 88, 12, 0.36);
+}
+
+.bma-btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.bma-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bma-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 0.75rem;
+  background-color: var(--surface);
+  color: var(--brand-0);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.bma-btn-outline:hover:not(:disabled) {
+  background-color: var(--thead);
+  border-color: var(--brand-2);
+  color: var(--brand-1);
+}
+
+html.dark .bma-btn-outline {
+  background-color: var(--surface2);
+  color: #FED7AA;
+  border-color: var(--border);
+}
+
+html.dark .bma-btn-outline:hover:not(:disabled) {
+  background-color: var(--chip);
+  border-color: var(--brand-2);
+  color: #FFFFFF;
+}
+
+/* Multi-select Project Tag Pill */
+.tagbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.36rem 0.8rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--muted);
+}
+
+.tagbtn:hover {
+  border-color: var(--brand-2);
+  color: var(--brand-1);
+}
+
+.tagbtn.on {
+  background: linear-gradient(135deg, #C2410C, #F97316);
+  border-color: #EA580C;
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(234, 88, 12, 0.25);
+}
+
+/* ============================================================================
+ * Standard Data Table (.tbl)
+ * ============================================================================ */
+table.tbl {
+  width: 100%;
+  font-size: 0.84rem;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+table.tbl thead th {
+  background-color: var(--thead);
+  color: var(--thead-tx);
+  font-weight: 700;
+  text-align: left;
+  padding: 0.7rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  user-select: none;
+}
+
+table.tbl tbody td {
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  color: var(--text);
+}
+
+table.tbl tbody tr:hover {
+  background-color: var(--rowhover);
+}
+
+table.tbl tr.grp td {
+  background-color: var(--surface2);
+  font-weight: 700;
+  font-size: 0.74rem;
+  color: var(--chip-tx);
+  letter-spacing: 0.02em;
+}
+
+/* ============================================================================
+ * Jewel-Tone Stat Cards (Solid Gradient + Deco Orbs + 3D Hover Lift)
+ * ============================================================================ */
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  text-align: left;
+  border-radius: 1.05rem;
+  padding: 1.05rem 1.2rem;
+  background: linear-gradient(135deg, var(--brand-1) 0%, var(--brand-2) 100%);
+  color: #FFFFFF !important;
+  box-shadow: 0 10px 25px -5px rgba(194, 65, 12, 0.26), 0 4px 10px -2px rgba(0, 0, 0, 0.08);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  z-index: 1;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 34px -6px rgba(194, 65, 12, 0.36), 0 6px 14px -4px rgba(0, 0, 0, 0.12);
+}
+
+.stat-card .deco-1,
+.stat-card .deco-2 {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.03) 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.stat-card .deco-1 {
+  width: 6.5rem;
+  height: 6.5rem;
+  top: -2rem;
+  right: -1.8rem;
+}
+
+.stat-card .deco-2 {
+  width: 4.75rem;
+  height: 4.75rem;
+  bottom: -1.6rem;
+  right: 1.9rem;
+}
+
+.stat-card .stat-content {
+  position: relative;
+  z-index: 2;
+}
+
+.stat-card .stat-icon-box {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.85rem;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+ * Confirm Dialog & Toast Animations
+ * ============================================================================ */
+@keyframes bmaConfirmPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.95) translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.bma-confirm-enter {
+  animation: bmaConfirmPop 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes bmaToastSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(24px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes bmaToastProgress {
+  0% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+#bmaToastWrapper {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 10060;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  width: min(23rem, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+.bma-toast-card {
+  pointer-events: auto;
+  animation: bmaToastSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bma-toast-progress {
+  transform-origin: left center;
+  animation-name: bmaToastProgress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+/* ============================================================================
+ * BMA 2-Logo 3D Flip Loader (Emblem + Dept Patch)
+ * ============================================================================ */
+.bma-flip-loader {
+  position: relative;
+  width: var(--ld-size, 80px);
+  height: var(--ld-size, 80px);
+  display: inline-block;
+  flex: none;
+}
+
+.bma-flip-loader::before,
+.bma-flip-loader::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--logo-bma);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  transform-origin: center center;
+  backface-visibility: hidden;
+  animation: logo-flip 2s infinite linear;
+}
+
+.bma-flip-loader::before {
+  --clip-v: inset(0 50% 0 0);
+  --clip-h: inset(0 0 50% 0);
+  --tx-v: calc(var(--ld-size, 80px) * -0.16);
+  --ty-h: calc(var(--ld-size, 80px) * -0.16);
+}
+
+.bma-flip-loader::after {
+  --clip-v: inset(0 0 0 50%);
+  --clip-h: inset(50% 0 0 0);
+  --tx-v: calc(var(--ld-size, 80px) * 0.16);
+  --ty-h: calc(var(--ld-size, 80px) * 0.16);
+}
+
+@keyframes logo-flip {
+  0%, 2.5% {
+    clip-path: var(--clip-v);
+    transform: translate(0px, 0px) perspective(200px) rotateX(0deg);
+    background-image: var(--logo-bma);
+  }
+  16.5% {
+    clip-path: var(--clip-v);
+    transform: translate(var(--tx-v), 0px) perspective(200px) rotateX(0deg);
+    background-image: var(--logo-bma);
+  }
+  24.75% {
+    clip-path: var(--clip-v);
+    transform: translate(var(--tx-v), 0px) perspective(200px) rotateX(90deg);
+    background-image: var(--logo-bma);
+  }
+  24.76% {
+    clip-path: var(--clip-v);
+    transform: translate(var(--tx-v), 0px) perspective(200px) rotateX(90deg);
+    background-image: var(--logo-dept);
+  }
+  33% {
+    clip-path: var(--clip-v);
+    transform: translate(var(--tx-v), 0px) perspective(200px) rotateX(0deg);
+    background-image: var(--logo-dept);
+  }
+  47.5%, 49.9% {
+    clip-path: var(--clip-v);
+    transform: translate(0px, 0px) perspective(200px) rotateX(0deg);
+    background-image: var(--logo-dept);
+  }
+  50%, 52.5% {
+    clip-path: var(--clip-h);
+    transform: translate(0px, 0px) perspective(200px) rotateY(0deg);
+    background-image: var(--logo-dept);
+  }
+  66.5% {
+    clip-path: var(--clip-h);
+    transform: translate(0px, var(--ty-h)) perspective(200px) rotateY(0deg);
+    background-image: var(--logo-dept);
+  }
+  74.75% {
+    clip-path: var(--clip-h);
+    transform: translate(0px, var(--ty-h)) perspective(200px) rotateY(90deg);
+    background-image: var(--logo-dept);
+  }
+  74.76% {
+    clip-path: var(--clip-h);
+    transform: translate(0px, var(--ty-h)) perspective(200px) rotateY(90deg);
+    background-image: var(--logo-bma);
+  }
+  83% {
+    clip-path: var(--clip-h);
+    transform: translate(0px, var(--ty-h)) perspective(200px) rotateY(0deg);
+    background-image: var(--logo-bma);
+  }
+  97.5%, 100% {
+    clip-path: var(--clip-h);
+    transform: translate(0px, 0px) perspective(200px) rotateY(0deg);
+    background-image: var(--logo-bma);
+  }
+}
+
+.ld-bar {
+  width: 156px;
+  height: 4px;
+  border-radius: 9999px;
+  background-color: var(--border);
+  overflow: hidden;
+  position: relative;
+}
+
+.ld-bar > span {
+  position: absolute;
+  left: -40%;
+  top: 0;
+  height: 100%;
+  width: 40%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--brand-1), var(--brand-2));
+  animation: ld-slide 1.15s ease-in-out infinite;
+}
+
+@keyframes ld-slide {
+  0% {
+    left: -40%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bma-flip-loader::before,
+  .bma-flip-loader::after {
+    animation-duration: 6s;
+  }
+  .ld-bar > span {
+    animation-duration: 2.4s;
+  }
+}
+
+/* ============================================================================
+ * Scrollbar Polish
+ * ============================================================================ */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
+}
+
+.commite-sidebar ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* ============================================================================
+ * Print Styles
+ * ============================================================================ */
+@media print {
+  #bmaToastWrapper,
+  aside,
+  header,
+  .commite-sidebar,
+  .commite-header,
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body.bma-modal-open #root {
+    display: none !important;
+  }
+
+  body.bma-modal-open [role='dialog'] {
+    position: static !important;
+    inset: auto !important;
+    background: transparent !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+
+  body.bma-modal-open [role='dialog'] > div {
+    max-height: none !important;
+    max-width: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: visible !important;
+  }
+
+  body.bma-modal-open [role='dialog'] .overflow-y-auto {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+}

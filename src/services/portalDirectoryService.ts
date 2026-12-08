@@ -8,6 +8,7 @@ import type {
   PortalOrgUnitRow,
   PortalPersonnelDirectoryRow,
 } from '@/types/sso.types';
+import type { CommitePersonnelPoolRow } from '@/types/commite.types';
 
 interface RawPortalOrgUnit {
   id: string;
@@ -182,12 +183,50 @@ export const portalDirectoryService = {
         .schema('public')
         .from('v_personnel_directory')
         .select(
-          'id, full_name, prefix_name, first_name, last_name, position_name, position_level_name, position_display, office_id, office_name, department_id, department_name, division_id, division_name, status_id, status_name, allows_account_provision'
+          'id, full_name, prefix_name, first_name, last_name, position_type_name, employment_type_name, position_name, position_level_name, position_display, bureau_id, bureau_name, office_id, office_name, department_id, department_name, division_id, division_name, status_id, status_name, allows_account_provision'
         )
         .order('full_name', { ascending: true });
       if (error) throw error;
       return (data ?? []) as PortalPersonnelDirectoryRow[];
     }
+  },
+
+  /**
+   * Loads the full non-PII personnel pool for committee selection via
+   * `commiteapp.rpc_get_personnel_pool()`, falling back to `listPersonnel()`.
+   */
+  async getPersonnelPool(): Promise<CommitePersonnelPoolRow[]> {
+    try {
+      const { data, error } = await supabase.rpc('rpc_get_personnel_pool');
+      if (error) throw error;
+      if (Array.isArray(data)) {
+        return data as CommitePersonnelPoolRow[];
+      }
+    } catch {
+      // Fallback to Portal SSO / public directory query
+    }
+
+    const rows = await this.listPersonnel();
+    return rows.map((row) => ({
+      id: row.id,
+      prefix_name: row.prefix_name ?? null,
+      first_name: row.first_name ?? null,
+      last_name: row.last_name ?? null,
+      full_name: row.full_name,
+      position_type_name: row.position_type_name ?? null,
+      employment_type_name: row.employment_type_name ?? null,
+      position_name: row.position_name ?? null,
+      position_level_name: row.position_level_name ?? null,
+      bureau_id: row.bureau_id ?? null,
+      bureau_name: row.bureau_name ?? null,
+      office_id: row.office_id ?? null,
+      office_name: row.office_name ?? null,
+      department_id: row.department_id ?? null,
+      department_name: row.department_name ?? null,
+      division_id: row.division_id ?? null,
+      division_name: row.division_name ?? null,
+      status_name: row.status_name ?? null,
+    }));
   },
 
   async listPositionNames(): Promise<string[]> {
