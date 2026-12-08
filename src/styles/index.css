@@ -1,0 +1,47 @@
+/* ==========================================================================
+   Commite App — Tailwind CSS v4 Entry + BMA Enterprise Design System V2.5
+   Theme: BMA Emerald Teal & Gold (โทนเขียวมรกต กทม.)
+   Font: Google Font Sarabun | Icons: Font Awesome 6 Free
+   ========================================================================== */
+@import "tailwindcss";
+@import "@fortawesome/fontawesome-free/css/all.min.css";
+@import "./bma-theme.css";
+
+/* Class-based Dark Mode (.dark on <html>) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* BMA Enterprise Design System Tokens — Emerald Teal Edition */
+@theme {
+  --color-bma-gold: #F6DE51;
+  --color-bma-dark: #0A342C;
+  --color-bma-primary: #0F766E;
+  --color-bma-light: #2DD4BF;
+  --color-bma-accent: #F6DE51;
+  --font-sans: "Sarabun", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

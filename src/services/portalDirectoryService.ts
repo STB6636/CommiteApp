@@ -1,0 +1,211 @@
+import { supabase } from '@/lib/supabaseClient';
+import { createPortalClient } from '@/lib/portalClient';
+import { PortalApiError } from '@/lib/portal-sso-sdk';
+import { useAuthStore } from '@/stores/useAuthStore';
+import { SESSION_REVOKED_MESSAGE } from '@/services/ssoService';
+import type {
+  PortalOrgUnitLevelRow,
+  PortalOrgUnitRow,
+  PortalPersonnelDirectoryRow,
+} from '@/types/sso.types';
+
+interface RawPortalOrgUnit {
+  id: string;
+  level_id?: string | null;
+  level_no?: number | null;
+  parent_id?: string | null;
+  code?: string | null;
+  name_th: string;
+  short_name?: string | null;
+  sort_order?: number | null;
+  is_active?: boolean;
+}
+
+interface RawOrgUnitsApiResponse {
+  success?: boolean;
+  levels?: PortalOrgUnitLevelRow[];
+  data?: RawPortalOrgUnit[];
+}
+
+/**
+ * Resolves `level_no` (1..4) for `public.org_units` rows returned by Portal SSO
+ * `GET /portal-api/org-units` or direct `public.org_units` queries.
+ */
+export function normalizePortalOrgUnits(
+  payload: RawOrgUnitsApiResponse | null | undefined
+): PortalOrgUnitRow[] {
+  const units = Array.isArray(payload?.data) ? payload.data : [];
+  if (units.length === 0) return [];
+
+  const levelNoById = new Map<string, number>();
+  for (const lvl of payload?.levels ?? []) {
+    if (lvl?.id && Number.isFinite(Number(lvl.level_no))) {
+      levelNoById.set(lvl.id, Number(lvl.level_no));
+    }
+  }
+
+  const unitById = new Map(units.map((u) => [u.id, u]));
+  const inferDepth = (unit: RawPortalOrgUnit): number => {
+    let depth = 1;
+    let cursor = unit.parent_id ?? null;
+    const seen = new Set<string>([unit.id]);
+    while (cursor && !seen.has(cursor) && depth < 4) {
+      seen.add(cursor);
+      const parent = unitById.get(cursor);
+      if (!parent) break;
+      depth += 1;
+      cursor = parent.parent_id ?? null;
+    }
+    return depth;
+  };
+
+  return units.map((u) => {
+    const resolvedLevel =
+      (u.level_id ? levelNoById.get(u.level_id) : undefined) ??
+      (Number.isFinite(Number(u.level_no)) && Number(u.level_no) > 0
+        ? Number(u.level_no)
+        : inferDepth(u));
+
+    return {
+      id: u.id,
+      level_id: u.level_id ?? null,
+      parent_id: u.parent_id ?? null,
+      level_no: resolvedLevel,
+      code: u.code ?? null,
+      name_th: u.name_th,
+      short_name: u.short_name ?? null,
+      sort_order: u.sort_order ?? null,
+      is_active: u.is_active,
+    };
+  });
+}
+
+let refreshInFlight: Promise<string | null> | null = null;
+
+async function refreshSessionSingleFlight(): Promise<string | null> {
+  if (!refreshInFlight) {
+    refreshInFlight = supabase.auth
+      .refreshSession()
+      .then(({ data, error }) => (error ? null : data.session?.access_token ?? null))
+      .catch(() => null)
+      .finally(() => {
+        refreshInFlight = null;
+      });
+  }
+  return refreshInFlight;
+}
+
+async function getSessionAccessToken(): Promise<string> {
+  const { data } = await supabase.auth.getSession();
+  return data.session?.access_token ?? '';
+}
+
+async function withPortalAuthRetry<T>(
+  runner: (token: string) => Promise<T>,
+  emptyValue: T
+): Promise<T> {
+  const token = await getSessionAccessToken();
+  if (!token) return emptyValue;
+
+  try {
+    return await runner(token);
+  } catch (err) {
+    if (!(err instanceof PortalApiError) || err.status !== 401) {
+      throw err;
+    }
+
+    const refreshedToken = await refreshSessionSingleFlight();
+    if (refreshedToken && refreshedToken !== token) {
+      try {
+        return await runner(refreshedToken);
+      } catch (retryErr) {
+        if (!(retryErr instanceof PortalApiError) || retryErr.status !== 401) {
+          throw retryErr;
+        }
+      }
+    }
+
+    await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+    useAuthStore.getState().setBlocked('SESSION_EXPIRED', SESSION_REVOKED_MESSAGE);
+    throw err;
+  }
+}
+
+export const portalDirectoryService = {
+  /**
+   * Loads organizational hierarchy (`public.org_units`) from Portal SSO
+   * via `GET /portal-api/org-units` with direct `public.org_units` fallback.
+   */
+  async listOrgUnits(): Promise<PortalOrgUnitRow[]> {
+    try {
+      return await withPortalAuthRetry(async (token) => {
+        const client = createPortalClient(token);
+        const res = (await client.getOrgUnits()) as RawOrgUnitsApiResponse;
+        return normalizePortalOrgUnits(res);
+      }, []);
+    } catch (err) {
+      if (err instanceof PortalApiError && err.status === 401) throw err;
+      const [{ data: levels }, { data: units, error }] = await Promise.all([
+        supabase.schema('public').from('org_unit_levels').select('id, level_no, code, name_th'),
+        supabase
+          .schema('public')
+          .from('org_units')
+          .select('id, level_id, parent_id, code, name_th, short_name, sort_order, is_active')
+          .eq('is_active', true)
+          .order('sort_order', { ascending: true }),
+      ]);
+      if (error) throw error;
+      return normalizePortalOrgUnits({
+        levels: (levels ?? []) as PortalOrgUnitLevelRow[],
+        data: (units ?? []) as RawPortalOrgUnit[],
+      });
+    }
+  },
+
+  /**
+   * Loads active personnel directory (`public.v_personnel_directory`) from Portal SSO
+   * for committee member selection.
+   */
+  async listPersonnel(): Promise<PortalPersonnelDirectoryRow[]> {
+    try {
+      return await withPortalAuthRetry(async (token) => {
+        const client = createPortalClient(token);
+        const res = (await client.getPersonnel()) as {
+          success?: boolean;
+          data?: PortalPersonnelDirectoryRow[];
+        };
+        return Array.isArray(res?.data) ? res.data : [];
+      }, []);
+    } catch (err) {
+      if (err instanceof PortalApiError && err.status === 401) throw err;
+      const { data, error } = await supabase
+        .schema('public')
+        .from('v_personnel_directory')
+        .select(
+          'id, full_name, prefix_name, first_name, last_name, position_name, position_level_name, position_display, office_id, office_name, department_id, department_name, division_id, division_name, status_id, status_name, allows_account_provision'
+        )
+        .order('full_name', { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as PortalPersonnelDirectoryRow[];
+    }
+  },
+
+  async listPositionNames(): Promise<string[]> {
+    try {
+      return await withPortalAuthRetry(async (token) => {
+        const client = createPortalClient(token);
+        const res = (await client.getPositions()) as {
+          success?: boolean;
+          positions?: Array<{ name_th?: string; is_active?: boolean }>;
+        };
+        const names = (res?.positions ?? [])
+          .filter((p) => p?.name_th && p.is_active !== false)
+          .map((p) => String(p.name_th).trim())
+          .filter(Boolean);
+        return Array.from(new Set(names)).sort((a, b) => a.localeCompare(b, 'th'));
+      }, []);
+    } catch {
+      return [];
+    }
+  },
+};
