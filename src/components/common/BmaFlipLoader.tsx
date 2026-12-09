@@ -114,7 +114,7 @@ export function BmaFlipLoader({
         aria-busy="true"
         className={`fixed inset-0 z-[10040] bg-slate-950/45 backdrop-blur-xs flex items-center justify-center p-4 ${className}`}
       >
-        <div className="bg-white dark:bg-[#1F1712] border border-[#F5DFCE] dark:border-[#3D2B20] rounded-2xl px-8 py-6 shadow-2xl flex flex-col items-center gap-3.5 min-w-[220px]">
+        <div className="bg-white dark:bg-[#211B18] border border-[#EAE0D6] dark:border-[#3D322C] rounded-2xl px-8 py-6 shadow-2xl flex flex-col items-center gap-3.5 min-w-[220px]">
           <div className="bma-flip-loader" style={spinnerStyle} aria-hidden="true" />
           <p className="text-sm font-bold text-[#7C2D12] dark:text-[#FFF7ED] text-center leading-snug">
             {effectiveMessage}
@@ -138,7 +138,7 @@ export function BmaFlipLoader({
       <div
         role="status"
         aria-live="polite"
-        className={`fixed inset-0 z-[10030] flex flex-col items-center justify-center gap-5 p-6 bg-gradient-to-br from-[#7C2D12] via-[#C2410C] to-[#F97316] dark:from-[#150F0B] dark:via-[#2A170D] dark:to-[#5A2810] text-white ${className}`}
+        className={`fixed inset-0 z-[10030] flex flex-col items-center justify-center gap-5 p-6 bg-gradient-to-br from-[#4A3A33] via-[#6F584D] to-[#C97A57] dark:from-[#171311] dark:via-[#29201C] dark:to-[#4D3226] text-white ${className}`}
       >
         <div className="bma-flip-loader drop-shadow-xl" style={spinnerStyle} aria-hidden="true" />
         <div className="text-center space-y-1.5">
@@ -184,7 +184,7 @@ export function BmaFlipLoader({
         {effectiveMessage}
       </p>
       {subtitle && (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FFEDD5] dark:bg-[#3B2112] text-[#C2410C] dark:text-[#FDBA74]">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FBECE3] dark:bg-[#38251C] text-[#9A5538] dark:text-[#F3C4A8]">
           {subtitle}
         </span>
       )}

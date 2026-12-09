@@ -19,5 +19,4 @@ export const QUERY_KEYS = {
   settings: ['commiteapp', 'settings'] as const,
   portalOrgUnits: ['portal', 'org_units'] as const,
   portalPersonnel: ['portal', 'personnel'] as const,
-  portalPositions: ['portal', 'positions'] as const,
 };

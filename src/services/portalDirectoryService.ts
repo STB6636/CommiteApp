@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabaseClient';
+import { isSupabaseConfigured, supabase } from '@/lib/supabaseClient';
 import { createPortalClient } from '@/lib/portalClient';
 import { PortalApiError } from '@/lib/portal-sso-sdk';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -132,6 +132,67 @@ async function withPortalAuthRetry<T>(
   }
 }
 
+export const UNSPECIFIED_EMPLOYMENT_TYPE = 'ไม่ระบุประเภทบุคลากร';
+
+/**
+ * Parses the JSON-encoded `enabledEmploymentTypes` app setting into a
+ * deduplicated list of non-empty trimmed employment type labels.
+ * Returns `[]` on empty or invalid JSON, which means "all types enabled".
+ */
+export function parseEnabledEmploymentTypes(raw: string | undefined | null): string[] {
+  const text = String(raw ?? '').trim();
+  if (!text) return [];
+  try {
+    const parsed = JSON.parse(text);
+    if (!Array.isArray(parsed)) return [];
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const item of parsed) {
+      if (typeof item !== 'string') continue;
+      const trimmed = item.trim();
+      if (!trimmed || seen.has(trimmed)) continue;
+      seen.add(trimmed);
+      out.push(trimmed);
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Filters a personnel pool by the enabled employment type names.
+ * When `enabledTypes` is empty, all rows are returned unchanged.
+ */
+export function filterPersonnelByEnabledTypes(
+  rows: CommitePersonnelPoolRow[],
+  enabledTypes: ReadonlyArray<string>
+): CommitePersonnelPoolRow[] {
+  if (enabledTypes.length === 0) return rows;
+  const allowed = new Set(enabledTypes);
+  return rows.filter((row) => {
+    const label = (row.employment_type_name || '').trim() || UNSPECIFIED_EMPLOYMENT_TYPE;
+    return allowed.has(label);
+  });
+}
+
+async function readEnabledEmploymentTypesSafe(): Promise<string[]> {
+  if (!isSupabaseConfigured && !('mock' in supabase.from)) {
+    return [];
+  }
+  try {
+    const { data, error } = await supabase
+      .from('app_settings')
+      .select('value')
+      .eq('key', 'enabledEmploymentTypes')
+      .maybeSingle();
+    if (error) return [];
+    return parseEnabledEmploymentTypes((data as { value?: string | null } | null)?.value);
+  } catch {
+    return [];
+  }
+}
+
 export const portalDirectoryService = {
   /**
    * Loads organizational hierarchy (`public.org_units`) from Portal SSO
@@ -194,57 +255,50 @@ export const portalDirectoryService = {
   /**
    * Loads the full non-PII personnel pool for committee selection via
    * `commiteapp.rpc_get_personnel_pool()`, falling back to `listPersonnel()`.
+   * When `options?.includeAll` is true, returns all rows unfiltered; otherwise
+   * applies `enabledEmploymentTypes` from `commiteapp.app_settings`.
    */
-  async getPersonnelPool(): Promise<CommitePersonnelPoolRow[]> {
+  async getPersonnelPool(options?: { includeAll?: boolean }): Promise<CommitePersonnelPoolRow[]> {
+    let pool: CommitePersonnelPoolRow[] | null = null;
     try {
       const { data, error } = await supabase.rpc('rpc_get_personnel_pool');
       if (error) throw error;
       if (Array.isArray(data)) {
-        return data as CommitePersonnelPoolRow[];
+        pool = data as CommitePersonnelPoolRow[];
       }
     } catch {
       // Fallback to Portal SSO / public directory query
     }
 
-    const rows = await this.listPersonnel();
-    return rows.map((row) => ({
-      id: row.id,
-      prefix_name: row.prefix_name ?? null,
-      first_name: row.first_name ?? null,
-      last_name: row.last_name ?? null,
-      full_name: row.full_name,
-      position_type_name: row.position_type_name ?? null,
-      employment_type_name: row.employment_type_name ?? null,
-      position_name: row.position_name ?? null,
-      position_level_name: row.position_level_name ?? null,
-      bureau_id: row.bureau_id ?? null,
-      bureau_name: row.bureau_name ?? null,
-      office_id: row.office_id ?? null,
-      office_name: row.office_name ?? null,
-      department_id: row.department_id ?? null,
-      department_name: row.department_name ?? null,
-      division_id: row.division_id ?? null,
-      division_name: row.division_name ?? null,
-      status_name: row.status_name ?? null,
-    }));
-  },
-
-  async listPositionNames(): Promise<string[]> {
-    try {
-      return await withPortalAuthRetry(async (token) => {
-        const client = createPortalClient(token);
-        const res = (await client.getPositions()) as {
-          success?: boolean;
-          positions?: Array<{ name_th?: string; is_active?: boolean }>;
-        };
-        const names = (res?.positions ?? [])
-          .filter((p) => p?.name_th && p.is_active !== false)
-          .map((p) => String(p.name_th).trim())
-          .filter(Boolean);
-        return Array.from(new Set(names)).sort((a, b) => a.localeCompare(b, 'th'));
-      }, []);
-    } catch {
-      return [];
+    if (!pool) {
+      const rows = await this.listPersonnel();
+      pool = rows.map((row) => ({
+        id: row.id,
+        prefix_name: row.prefix_name ?? null,
+        first_name: row.first_name ?? null,
+        last_name: row.last_name ?? null,
+        full_name: row.full_name,
+        position_type_name: row.position_type_name ?? null,
+        employment_type_name: row.employment_type_name ?? null,
+        position_name: row.position_name ?? null,
+        position_level_name: row.position_level_name ?? null,
+        bureau_id: row.bureau_id ?? null,
+        bureau_name: row.bureau_name ?? null,
+        office_id: row.office_id ?? null,
+        office_name: row.office_name ?? null,
+        department_id: row.department_id ?? null,
+        department_name: row.department_name ?? null,
+        division_id: row.division_id ?? null,
+        division_name: row.division_name ?? null,
+        status_name: row.status_name ?? null,
+      }));
     }
+
+    if (options?.includeAll) {
+      return pool;
+    }
+
+    const enabledTypes = await readEnabledEmploymentTypesSafe();
+    return filterPersonnelByEnabledTypes(pool, enabledTypes);
   },
 };

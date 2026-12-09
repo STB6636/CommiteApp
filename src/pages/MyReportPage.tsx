@@ -66,6 +66,7 @@ export function MyReportPage() {
   const selectedFY = useUiStore((s) => s.selectedFY);
   const systemName = useUiStore((s) => s.systemName);
   const orgName = useUiStore((s) => s.orgName);
+  const orgSub = useUiStore((s) => s.orgSub);
   const logoUrl = useUiStore((s) => s.logoUrl);
   const setAvailableFYs = useUiStore((s) => s.setAvailableFYs);
   const setActiveProjectProfileId = useUiStore((s) => s.setActiveProjectProfileId);
@@ -82,7 +83,8 @@ export function MyReportPage() {
     error,
   } = useQuery({
     queryKey: [...QUERY_KEYS.committeeScores, 'my-report', myPersonId, selectedFY],
-    queryFn: () => personnelScoreService.getScoredPersonnel(selectedFY),
+    queryFn: () =>
+      personnelScoreService.getScoredPersonnel(selectedFY, null, { includeAllPersonnel: true }),
     enabled: Boolean(myPersonId),
   });
 
@@ -283,9 +285,9 @@ export function MyReportPage() {
       fy: selectedFY,
       columns: cols,
       systemName: settings.systemName || systemName,
-      orgName: settings.orgName || orgName,
-      orgSub: settings.orgSub || '',
-      logoUrl: settings.logoUrl || logoUrl,
+      orgName,
+      orgSub,
+      logoUrl,
       theme: 'orange',
     });
     setPdfHtml(html);

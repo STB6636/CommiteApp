@@ -5,19 +5,18 @@
    ========================================================================== */
 @import "tailwindcss";
 @import "@fortawesome/fontawesome-free/css/all.min.css";
-@import "./bma-theme.css";
 @import "./commite-theme.css";
 
 /* Class-based Dark Mode (.dark on <html>) */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* BMA Enterprise Design System Tokens — Pastel Orange Edition */
+/* BMA Enterprise Design System Tokens — Soft Pastel Terracotta Edition */
 @theme {
   --color-bma-gold: #F6DE51;
-  --color-bma-dark: #7C2D12;
-  --color-bma-primary: #C2410C;
-  --color-bma-light: #FB923C;
-  --color-bma-accent: #F97316;
+  --color-bma-dark: #7A4632;
+  --color-bma-primary: #C97A57;
+  --color-bma-light: #E5A07D;
+  --color-bma-accent: #B86B4B;
   --font-sans: "Sarabun", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 

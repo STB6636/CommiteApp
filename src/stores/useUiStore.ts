@@ -46,6 +46,7 @@ export interface UiState {
   unlockAll: boolean;
   systemName: string;
   orgName: string;
+  orgSub: string;
   logoUrl: string;
   logoBma: string;
   blockingLoader: BlockingLoaderState;
@@ -58,6 +59,7 @@ export interface UiState {
   setBranding: (branding: {
     systemName?: string;
     orgName?: string;
+    orgSub?: string;
     logoUrl?: string;
     logoBma?: string;
   }) => void;
@@ -84,6 +86,7 @@ export const useUiStore = create<UiState>((set) => ({
   unlockAll: false,
   systemName: 'ระบบบริหารจัดการรายชื่อคณะกรรมการ',
   orgName: 'สำนักเทศกิจ กรุงเทพมหานคร',
+  orgSub: 'กรุงเทพมหานคร',
   logoUrl: DEFAULT_LOGO_DEPT,
   logoBma: DEFAULT_LOGO_BMA,
   blockingLoader: { open: false, seq: 0 },
@@ -106,6 +109,7 @@ export const useUiStore = create<UiState>((set) => ({
     set((state) => ({
       systemName: branding.systemName ?? state.systemName,
       orgName: branding.orgName ?? state.orgName,
+      orgSub: branding.orgSub ?? state.orgSub,
       logoUrl: branding.logoUrl ?? state.logoUrl,
       logoBma: branding.logoBma ?? state.logoBma,
     })),

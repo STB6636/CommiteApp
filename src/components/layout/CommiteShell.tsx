@@ -3,9 +3,9 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
-  Building2,
   CalendarRange,
   ChevronDown,
+  Database,
   FileText,
   FolderKanban,
   History,
@@ -16,10 +16,8 @@ import {
   LogOut,
   Menu,
   Moon,
-  Network,
   ServerCog,
   Settings,
-  ShieldCheck,
   Sun,
   Table2,
   TableProperties,
@@ -46,6 +44,7 @@ import { formatFullName } from '@/utils/formatters';
 import { normalizeLogoUrl } from '@/components/common/BmaFlipLoader';
 import { acquireBodyScrollLock } from '@/utils/scrollLock';
 import { QUERY_KEYS } from '@/lib/queryClient';
+import { supabase, isSupabaseConfigured } from '@/lib/supabaseClient';
 import { commiteService } from '@/services/commiteService';
 import { PersonProfileModal } from '@/components/modals/PersonProfileModal';
 import { ProjectProfileModal } from '@/components/modals/ProjectProfileModal';
@@ -74,23 +73,44 @@ function isAccordion(entry: CommiteNavEntry): entry is CommiteNavAccordion {
   return 'children' in entry;
 }
 
+export function extractPublicSettingsMap(data: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!data) return out;
+  if (Array.isArray(data)) {
+    for (const item of data) {
+      if (!item || typeof item !== 'object') continue;
+      const rec = item as Record<string, unknown>;
+      if (typeof rec.key === 'string') {
+        const val = rec.value;
+        if (val !== null && val !== undefined) out[rec.key] = String(val);
+      } else {
+        for (const [k, v] of Object.entries(rec)) {
+          if (v !== null && v !== undefined && typeof v !== 'object') {
+            out[k] = String(v);
+          }
+        }
+      }
+    }
+    return out;
+  }
+  if (typeof data === 'object') {
+    for (const [k, v] of Object.entries(data as Record<string, unknown>)) {
+      if (v !== null && v !== undefined && typeof v !== 'object') {
+        out[k] = String(v);
+      }
+    }
+  }
+  return out;
+}
+
 const SETTINGS_CHILDREN: CommiteNavLeaf[] = [
   {
-    id: 'set_struct',
-    to: '/settings/structure',
-    label: 'โครงสร้างหน่วยงาน',
-    shortLabel: 'โครงสร้าง',
-    subtitle: 'สำนัก › สำนักงาน › ฝ่าย › กลุ่มงาน',
-    icon: Network,
-    group: 'จัดการระบบ',
-  },
-  {
-    id: 'set_person',
-    to: '/settings/personnel',
-    label: 'ข้อมูลบุคลากร',
-    shortLabel: 'ตั้งค่าบุคลากร',
-    subtitle: 'คำนำหน้า / ประเภท / ตำแหน่ง / ระดับ',
-    icon: IdCard,
+    id: 'set_personnel_api',
+    to: '/settings/personnel-api',
+    label: 'ข้อมูลบุคลากร (API)',
+    shortLabel: 'บุคลากร API',
+    subtitle: 'เลือกประเภทบุคลากรจาก Portal SSO',
+    icon: Database,
     group: 'จัดการระบบ',
   },
   {
@@ -237,28 +257,10 @@ export function buildCommiteMenuEntries(role: 'User' | 'Admin' | 'SuperAdmin'): 
       icon: UserSearch,
       group: 'รายงาน',
     },
-    {
-      id: 'users',
-      to: '/users',
-      label: 'บัญชีผู้ใช้งาน',
-      shortLabel: 'ผู้ใช้งาน',
-      subtitle: 'สิทธิ์และขอบเขตการใช้งาน',
-      icon: ShieldCheck,
-      group: 'จัดการระบบ',
-    },
   ];
 
   if (role === 'SuperAdmin') {
     base.push(
-      {
-        id: 'org',
-        to: '/org',
-        label: 'ข้อมูลหน่วยงาน',
-        shortLabel: 'หน่วยงาน',
-        subtitle: 'ชื่อหน่วยงาน / โลโก้',
-        icon: Building2,
-        group: 'จัดการระบบ',
-      },
       {
         id: 'set',
         label: 'ตั้งค่าระบบ',
@@ -303,7 +305,29 @@ export function CommiteShell() {
   const setBranding = useUiStore((s) => s.setBranding);
   const setUnlockAll = useUiStore((s) => s.setUnlockAll);
 
-  // Hydrate global app_settings (systemName, orgName, logoUrl, logoBma, unlockAll)
+  // Hydrate Portal SSO public settings (orgName, orgSub, logoUrl)
+  const { data: portalPublicSettings } = useQuery({
+    queryKey: ['portal', 'public_settings'] as const,
+    queryFn: async () => {
+      if (!isSupabaseConfigured) return null;
+      const { data, error } = await supabase.schema('public').rpc('fn_get_public_settings');
+      if (error) return null;
+      return extractPublicSettingsMap(data);
+    },
+    staleTime: 5 * 60_000,
+    retry: 1,
+  });
+
+  useEffect(() => {
+    if (!portalPublicSettings) return;
+    setBranding({
+      orgName: portalPublicSettings.bureau_name?.trim() || undefined,
+      orgSub: portalPublicSettings.organization_name?.trim() || undefined,
+      logoUrl: portalPublicSettings.logo_url?.trim() || undefined,
+    });
+  }, [portalPublicSettings, setBranding]);
+
+  // Hydrate Commite App settings (systemName, unlockAll)
   const { data: appSettings } = useQuery({
     queryKey: QUERY_KEYS.settings,
     queryFn: () => commiteService.listSettings(),
@@ -315,11 +339,10 @@ export function CommiteShell() {
     if (!appSettings) return;
     setBranding({
       systemName: appSettings.systemName || undefined,
-      orgName: appSettings.orgName || undefined,
-      logoUrl: appSettings.logoUrl || undefined,
-      logoBma: appSettings.logoBma || undefined,
     });
-    setUnlockAll(appSettings.unlockAll === '1' || appSettings.unlockAll === 'true');
+    setUnlockAll(
+      ['on', '1', 'true'].includes(String(appSettings.unlockAll ?? '').trim().toLowerCase())
+    );
   }, [appSettings, setBranding, setUnlockAll]);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -457,7 +480,7 @@ export function CommiteShell() {
   };
 
   const renderSidebar = () => (
-    <div className="commite-sidebar flex flex-col h-full text-orange-50 border-r border-orange-300/20 dark:border-[#3D2B20]">
+    <div className="commite-sidebar flex flex-col h-full text-stone-100 border-r border-white/15 dark:border-[var(--border)]">
       {/* Brand Header */}
       <div className="px-4 py-4 border-b border-white/15 flex items-center gap-3">
         <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
@@ -494,7 +517,7 @@ export function CommiteShell() {
           title="ดูโปรไฟล์บุคลากรของฉัน"
           className="w-full text-left p-2.5 rounded-2xl bg-white/12 hover:bg-white/18 border border-white/20 flex items-center gap-3 transition group"
         >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FDBA74] via-[#F97316] to-[#C2410C] text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-md border border-white/30">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#E5A07D] via-[#C97A57] to-[#9A5538] text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-md border border-white/30">
             {initials}
           </div>
           <div className="min-w-0 flex-1">
@@ -645,7 +668,7 @@ export function CommiteShell() {
   );
 
   return (
-    <div className="min-h-screen flex bg-[#FFF8F2] dark:bg-[#150F0B] text-slate-800 dark:text-[#FFF7ED]">
+    <div className="min-h-screen flex bg-[var(--bg)] text-[var(--text)]">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-72 shrink-0 sticky top-0 h-screen shadow-xl z-30 no-print">
         {renderSidebar()}
@@ -746,13 +769,13 @@ export function CommiteShell() {
           <Outlet />
         </main>
 
-        <footer className="px-6 py-3 text-center text-xs text-slate-500 dark:text-[#B89F8D] border-t border-[#F5DFCE] dark:border-[#3D2B20] no-print">
+        <footer className="px-6 py-3 text-center text-xs text-[var(--muted)] border-t border-[var(--border)] no-print">
           {systemName} (Commite App) · {orgName} · พ.ศ. {yearBuddhist}
         </footer>
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#1F1712]/95 backdrop-blur-md border-t border-[#F5DFCE] dark:border-[#3D2B20] px-2 py-1.5 flex items-center justify-around no-print">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--surface)]/95 backdrop-blur-md border-t border-[var(--border)] px-2 py-1.5 flex items-center justify-around no-print">
         {flatLeaves.slice(0, 5).map((item) => {
           const Icon = item.icon;
           return (
@@ -762,8 +785,8 @@ export function CommiteShell() {
               className={({ isActive }) =>
                 `flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10px] font-bold transition ${
                   isActive
-                    ? 'text-[#C2410C] dark:text-[#FB923C]'
-                    : 'text-slate-500 dark:text-[#B89F8D]'
+                    ? 'text-[var(--brand-1)]'
+                    : 'text-[var(--muted)]'
                 }`
               }
             >

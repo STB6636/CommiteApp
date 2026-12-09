@@ -29,9 +29,9 @@ const VARIANT_STYLES: Record<
     Icon: AlertTriangle,
   },
   info: {
-    card: 'bg-white dark:bg-[#1F1712] border-[#F5DFCE] dark:border-[#3D2B20]',
-    iconWrap: 'bg-orange-500/15 text-[#C2410C] dark:text-[#FB923C]',
-    bar: 'bg-gradient-to-r from-[#C2410C] to-[#F97316]',
+    card: 'bg-white dark:bg-[#211B18] border-[#EAE0D6] dark:border-[#3D322C]',
+    iconWrap: 'bg-[#C97A57]/15 text-[#B86B4B] dark:text-[#E6A885]',
+    bar: 'bg-gradient-to-r from-[#9A5538] to-[#C97A57]',
     Icon: Info,
   },
 };

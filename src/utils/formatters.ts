@@ -51,28 +51,28 @@ export function normalizeCommitteeDisplayName(
   return `คณะกรรมการ${stripped}`;
 }
 
-/** 8 curated gradient pairs harmonizing with BMA Pastel Orange (Light Mode) */
+/** 8 curated pastel multi-tone gradient pairs (Light Mode) */
 export const GRAD_L: ReadonlyArray<readonly [string, string]> = [
-  ['#C2410C', '#F97316'], // 0: Terracotta Orange (Primary)
-  ['#EA580C', '#FB923C'], // 1: Warm Sunset Orange
-  ['#B45309', '#F59E0B'], // 2: Golden Amber
-  ['#0F766E', '#14B8A6'], // 3: BMA Emerald Teal
-  ['#1D4ED8', '#3B82F6'], // 4: Royal Civic Blue
-  ['#9F1239', '#F43F5E'], // 5: Crimson Rose
-  ['#6D28D9', '#8B5CF6'], // 6: Deep Lavender Violet
-  ['#15803D', '#22C55E'], // 7: Fresh Forest Green
+  ['#B86B4B', '#D99473'], // 0: Pastel Terracotta & Apricot (Primary)
+  ['#C88A55', '#E5B483'], // 1: Warm Peach-Gold
+  ['#4F8A8B', '#76B0B0'], // 2: Sage-Teal
+  ['#5A7DA8', '#84A4CC'], // 3: Dusty-Blue
+  ['#B56B7E', '#D895A6'], // 4: Dusty-Rose
+  ['#7E6EA8', '#A597CC'], // 5: Soft-Lavender
+  ['#5E8C6A', '#87B593'], // 6: Soft-Sage Green
+  ['#8C7365', '#B09789'], // 7: Warm Taupe
 ];
 
-/** 8 curated gradient pairs harmonizing with BMA Pastel Orange (Dark Mode) */
+/** 8 curated pastel multi-tone gradient pairs (Dark Mode) */
 export const GRAD_D: ReadonlyArray<readonly [string, string]> = [
-  ['#9A3412', '#EA580C'],
-  ['#B45309', '#F97316'],
-  ['#92400E', '#D97706'],
-  ['#115E59', '#0D9488'],
-  ['#1E40AF', '#2563EB'],
-  ['#881337', '#E11D48'],
-  ['#5B21B6', '#7C3AED'],
-  ['#166534', '#16A34A'],
+  ['#8F5137', '#B86E4E'], // 0: Muted Terracotta
+  ['#9A693C', '#C48E5B'], // 1: Muted Peach-Gold
+  ['#376667', '#538D8E'], // 2: Muted Sage-Teal
+  ['#3F5C80', '#6081AA'], // 3: Muted Dusty-Blue
+  ['#8A4D5D', '#B26F80'], // 4: Muted Dusty-Rose
+  ['#5D4F82', '#8172AA'], // 5: Muted Soft-Lavender
+  ['#42694C', '#628F6E'], // 6: Muted Soft-Sage
+  ['#695448', '#8B7467'], // 7: Muted Warm Taupe
 ];
 
 export interface CommitteeColorEntry {
@@ -84,10 +84,10 @@ export interface CommitteeColorEntry {
 
 /** 4 committee color palettes indexed by `seq % 4`: Green, Orange, Red, Blue */
 export const COM_PALETTE: ReadonlyArray<CommitteeColorEntry> = [
-  { k: 'green', name: 'เขียว', light: ['#047857', '#10B981'], dark: ['#14532D', '#16A34A'] },
-  { k: 'orange', name: 'ส้ม', light: ['#C2410C', '#F97316'], dark: ['#9A3412', '#EA580C'] },
-  { k: 'red', name: 'แดง', light: ['#B91C1C', '#EF4444'], dark: ['#7F1D1D', '#DC2626'] },
-  { k: 'blue', name: 'น้ำเงิน', light: ['#1D4ED8', '#3B82F6'], dark: ['#1E3A8A', '#2563EB'] },
+  { k: 'green', name: 'เขียว', light: ['#4F8A8B', '#76B0B0'], dark: ['#376667', '#538D8E'] },
+  { k: 'orange', name: 'ส้ม', light: ['#B86B4B', '#D99473'], dark: ['#8F5137', '#B86E4E'] },
+  { k: 'red', name: 'แดง', light: ['#B56B7E', '#D895A6'], dark: ['#8A4D5D', '#B26F80'] },
+  { k: 'blue', name: 'น้ำเงิน', light: ['#5A7DA8', '#84A4CC'], dark: ['#3F5C80', '#6081AA'] },
 ];
 
 export function getComPalettePair(seq: number, isDark = false): readonly [string, string] {
@@ -114,10 +114,10 @@ export interface WorkColorMeta {
 }
 
 export const WORK_COLOR: Record<WorkTypeKey, WorkColorMeta> = {
-  การจัดซื้อ: { l: '#1D4ED8', d: '#60A5FA', i: 'shopping-cart' },
-  การจัดจ้าง: { l: '#C2410C', d: '#FB923C', i: 'hammer' },
-  คำสั่ง: { l: '#6D28D9', d: '#C084FC', i: 'scroll-text' },
-  อื่นๆ: { l: '#475569', d: '#94A3B8', i: 'ellipsis' },
+  การจัดซื้อ: { l: '#5A7DA8', d: '#84A4CC', i: 'shopping-cart' },
+  การจัดจ้าง: { l: '#B86B4B', d: '#E6A885', i: 'hammer' },
+  คำสั่ง: { l: '#7E6EA8', d: '#B5A6DB', i: 'scroll-text' },
+  อื่นๆ: { l: '#64748B', d: '#94A3B8', i: 'ellipsis' },
 };
 
 export function normWorkType(val: string | null | undefined): WorkTypeKey | string {

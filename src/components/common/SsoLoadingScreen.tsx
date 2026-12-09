@@ -128,7 +128,7 @@ export function SsoLoadingScreen({ subtitle }: SsoLoadingScreenProps) {
     <div className="bma-pastel-giant-swing-canvas relative min-h-screen w-full flex items-center justify-center overflow-hidden px-4 py-8">
       <GiantSwingBackdrop isDark={isDark} />
 
-      <div className="relative z-10 w-full max-w-sm rounded-3xl bg-white/88 dark:bg-[#1F1712]/88 backdrop-blur-md border border-orange-200/80 dark:border-[#3D2B20] shadow-2xl px-8 py-9 text-center">
+      <div className="relative z-10 w-full max-w-sm rounded-3xl bg-white/88 dark:bg-[#211B18]/88 backdrop-blur-md border border-[#EAE0D6] dark:border-[#3D322C] shadow-2xl px-8 py-9 text-center">
         <div className="relative mx-auto mb-6 flex h-24 w-24 items-center justify-center">
           <div
             aria-hidden="true"
@@ -148,7 +148,7 @@ export function SsoLoadingScreen({ subtitle }: SsoLoadingScreenProps) {
             <div className="bma-logo-spin-glow relative flex h-20 w-20 items-center justify-center rounded-full bg-white/95 dark:bg-[#2A1E17]/95 border-2 border-orange-300/80 dark:border-orange-500/50 p-2.5">
               <i
                 aria-hidden="true"
-                className="fa-solid fa-people-group text-3xl text-[#C2410C] dark:text-[#FB923C]"
+                className="fa-solid fa-people-group text-3xl text-[#B86B4B] dark:text-[#E6A885]"
               />
             </div>
           )}
@@ -164,7 +164,7 @@ export function SsoLoadingScreen({ subtitle }: SsoLoadingScreenProps) {
         </h1>
 
         {subtitle && (
-          <p className="mt-2.5 text-sm font-medium text-[#9A3412]/85 dark:text-[#FDBA74]/85 leading-relaxed">
+          <p className="mt-2.5 text-sm font-medium text-[#9A5538]/85 dark:text-[#F3C4A8]/85 leading-relaxed">
             {subtitle}
           </p>
         )}

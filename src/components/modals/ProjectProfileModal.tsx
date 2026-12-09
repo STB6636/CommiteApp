@@ -104,8 +104,8 @@ export function ProjectProfileModal({
   });
 
   const { data: personnelPool = [] } = useQuery({
-    queryKey: ['commite-personnel-pool'],
-    queryFn: () => portalDirectoryService.getPersonnelPool(),
+    queryKey: ['commite-personnel-pool', 'all'],
+    queryFn: () => portalDirectoryService.getPersonnelPool({ includeAll: true }),
     enabled: Boolean(isOpen),
     staleTime: 60_000,
   });

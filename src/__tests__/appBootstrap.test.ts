@@ -91,10 +91,9 @@ describe('Commite App Bootstrap Verification', () => {
   });
 
   describe('portalDirectoryService & SSO URL helpers', () => {
-    it('exports listOrgUnits, listPersonnel, and listPositionNames', () => {
+    it('exports listOrgUnits and listPersonnel', () => {
       expect(typeof portalDirectoryService.listOrgUnits).toBe('function');
       expect(typeof portalDirectoryService.listPersonnel).toBe('function');
-      expect(typeof portalDirectoryService.listPositionNames).toBe('function');
     });
 
     it('normalizes org_units level_no from levels lookup or parent hierarchy', () => {

@@ -77,19 +77,19 @@ interface ReportTableThemeTokens {
 const REPORT_TABLE_THEMES: Record<ReportTableThemeKey, ReportTableThemeTokens> = {
   orange: {
     font: "'Sarabun', 'TH SarabunPSK', sans-serif",
-    headBg: '#C2410C',
+    headBg: '#B56545',
     headTx: '#FFFFFF',
     headSizePt: 11,
     bodyTx: '#1F2937',
     bodySizePt: 10.5,
     rowBg: '#FFFFFF',
-    zebraBg: '#FFF8F2',
+    zebraBg: '#FAF7F4',
     sumBg: '#FFEDD5',
     sumTx: '#7C2D12',
     groupBg: '#FED7AA',
     groupTx: '#7C2D12',
     line: '#E6C2A8',
-    accent: '#C2410C',
+    accent: '#B56545',
   },
   green: {
     font: "'Sarabun', 'TH SarabunPSK', sans-serif",

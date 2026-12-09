@@ -389,7 +389,7 @@ export function GeneralSettingsPage() {
         className="bma-card p-5"
         style={{
           border: unlockAll
-            ? `2px solid ${isDark ? '#F97316' : '#EA580C'}`
+            ? `2px solid ${isDark ? '#E6A885' : '#C97A57'}`
             : '1px solid var(--border)',
           backgroundColor: unlockAll
             ? isDark
@@ -422,7 +422,7 @@ export function GeneralSettingsPage() {
                   className="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
                   style={
                     unlockAll
-                      ? { backgroundColor: '#EA580C', color: '#FFFFFF' }
+                      ? { backgroundColor: '#B86B4B', color: '#FFFFFF' }
                       : { backgroundColor: 'var(--chip)', color: 'var(--chip-tx)' }
                   }
                 >

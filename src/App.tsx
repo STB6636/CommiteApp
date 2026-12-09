@@ -38,17 +38,10 @@ const MyProfilePage = lazy(() =>
 const MyReportPage = lazy(() =>
   import('@/pages/MyReportPage').then((m) => ({ default: m.MyReportPage }))
 );
-const AuthorizedUsersPage = lazy(() =>
-  import('@/pages/AuthorizedUsersPage').then((m) => ({ default: m.AuthorizedUsersPage }))
-);
-const OrgSettingsPage = lazy(() =>
-  import('@/pages/OrgSettingsPage').then((m) => ({ default: m.OrgSettingsPage }))
-);
-const StructureReadOnlyPage = lazy(() =>
-  import('@/pages/StructureReadOnlyPage').then((m) => ({ default: m.StructureReadOnlyPage }))
-);
-const PositionsReadOnlyPage = lazy(() =>
-  import('@/pages/PositionsReadOnlyPage').then((m) => ({ default: m.PositionsReadOnlyPage }))
+const PersonnelApiSettingsPage = lazy(() =>
+  import('@/pages/PersonnelApiSettingsPage').then((m) => ({
+    default: m.PersonnelApiSettingsPage,
+  }))
 );
 const CommitteeTypesSettingsPage = lazy(() =>
   import('@/pages/CommitteeTypesSettingsPage').then((m) => ({
@@ -182,34 +175,14 @@ export function App() {
                   </PortalOnlyGuard>
                 }
               />
-              <Route
-                path="/users"
-                element={
-                  <PortalOnlyGuard requireAdmin>
-                    <PageSuspense>
-                      <AuthorizedUsersPage />
-                    </PageSuspense>
-                  </PortalOnlyGuard>
-                }
-              />
 
               {/* SuperAdmin-only routes */}
               <Route
-                path="/org"
+                path="/settings/personnel-api"
                 element={
                   <PortalOnlyGuard requireSuperAdmin>
                     <PageSuspense>
-                      <OrgSettingsPage />
-                    </PageSuspense>
-                  </PortalOnlyGuard>
-                }
-              />
-              <Route
-                path="/settings/structure"
-                element={
-                  <PortalOnlyGuard requireSuperAdmin>
-                    <PageSuspense>
-                      <StructureReadOnlyPage />
+                      <PersonnelApiSettingsPage />
                     </PageSuspense>
                   </PortalOnlyGuard>
                 }
@@ -218,9 +191,7 @@ export function App() {
                 path="/settings/personnel"
                 element={
                   <PortalOnlyGuard requireSuperAdmin>
-                    <PageSuspense>
-                      <PositionsReadOnlyPage />
-                    </PageSuspense>
+                    <Navigate to="/settings/personnel-api" replace />
                   </PortalOnlyGuard>
                 }
               />
@@ -268,7 +239,7 @@ export function App() {
                 path="/settings/*"
                 element={
                   <PortalOnlyGuard requireSuperAdmin>
-                    <Navigate to="/settings/structure" replace />
+                    <Navigate to="/settings/personnel-api" replace />
                   </PortalOnlyGuard>
                 }
               />

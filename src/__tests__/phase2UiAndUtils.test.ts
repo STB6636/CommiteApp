@@ -20,7 +20,7 @@ import {
 import { useUiStore, STB_FY_STORAGE_KEY } from '@/stores/useUiStore';
 import { confirmDialog, useConfirmStore } from '@/stores/useConfirmStore';
 import { toast, useToastStore } from '@/stores/useToastStore';
-import { buildCommiteMenuEntries } from '@/components/layout/CommiteShell';
+import { buildCommiteMenuEntries, extractPublicSettingsMap } from '@/components/layout/CommiteShell';
 
 function createMemoryStorage(): Storage {
   const store = new Map<string, string>();
@@ -250,7 +250,6 @@ describe('Phase 2: Pure Utils, Stores & Navigation Tree', () => {
         'personnel',
         'rpt_overview',
         'rpt_person',
-        'users',
       ]);
 
       const superEntries = buildCommiteMenuEntries('SuperAdmin');
@@ -261,8 +260,6 @@ describe('Phase 2: Pure Utils, Stores & Navigation Tree', () => {
         'personnel',
         'rpt_overview',
         'rpt_person',
-        'users',
-        'org',
         'set',
         'logs',
       ]);
@@ -271,14 +268,40 @@ describe('Phase 2: Pure Utils, Stores & Navigation Tree', () => {
       expect(settingsAccordion && 'children' in settingsAccordion).toBe(true);
       if (settingsAccordion && 'children' in settingsAccordion) {
         expect(settingsAccordion.children.map((c) => c.id)).toEqual([
-          'set_struct',
-          'set_person',
+          'set_personnel_api',
           'set_committee',
           'set_project',
           'set_report',
           'set_system',
         ]);
       }
+    });
+
+    it('extracts Portal SSO public settings from fn_get_public_settings table rows and updates useUiStore orgSub', () => {
+      expect(useUiStore.getState().orgSub).toBe('กรุงเทพมหานคร');
+
+      const map = extractPublicSettingsMap([
+        { key: 'bureau_name', value: 'สำนักเทศกิจ' },
+        { key: 'organization_name', value: 'กรุงเทพมหานคร (ทดสอบ)' },
+        { key: 'logo_url', value: 'https://example.com/logo.png' },
+        { key: 'ignored_null', value: null },
+      ]);
+
+      expect(map).toEqual({
+        bureau_name: 'สำนักเทศกิจ',
+        organization_name: 'กรุงเทพมหานคร (ทดสอบ)',
+        logo_url: 'https://example.com/logo.png',
+      });
+      expect(extractPublicSettingsMap(null)).toEqual({});
+
+      useUiStore.getState().setBranding({
+        orgName: map.bureau_name,
+        orgSub: map.organization_name,
+        logoUrl: map.logo_url,
+      });
+      expect(useUiStore.getState().orgName).toBe('สำนักเทศกิจ');
+      expect(useUiStore.getState().orgSub).toBe('กรุงเทพมหานคร (ทดสอบ)');
+      expect(useUiStore.getState().logoUrl).toBe('https://example.com/logo.png');
     });
   });
 });

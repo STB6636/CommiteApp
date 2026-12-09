@@ -249,10 +249,13 @@ export const personnelScoreService = {
    */
   async getScoredPersonnel(
     selectedFY: string = 'all',
-    excludeProjectId?: string | null
+    excludeProjectId?: string | null,
+    options?: { includeAllPersonnel?: boolean }
   ): Promise<ComputePersonnelScoresResult> {
     const [personnel, allProjects, allMembers, committeeTypes] = await Promise.all([
-      portalDirectoryService.getPersonnelPool(),
+      portalDirectoryService.getPersonnelPool(
+        options?.includeAllPersonnel ? { includeAll: true } : undefined
+      ),
       commiteService.listProjects('all'),
       commiteService.listAllMembers('all'),
       commiteService.listCommitteeTypes().catch(() => []),
@@ -278,7 +281,7 @@ export const personnelScoreService = {
     personId: string,
     selectedFY: string = 'all'
   ): Promise<ScoredPersonnelRow | null> {
-    const res = await this.getScoredPersonnel(selectedFY);
+    const res = await this.getScoredPersonnel(selectedFY, null, { includeAllPersonnel: true });
     return res.byId[personId] ?? null;
   },
 };

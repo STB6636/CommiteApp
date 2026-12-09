@@ -85,7 +85,8 @@ export function MyProfilePage() {
     error,
   } = useQuery({
     queryKey: [...QUERY_KEYS.committeeScores, 'my-profile', myPersonId, selectedFY],
-    queryFn: () => personnelScoreService.getScoredPersonnel(selectedFY),
+    queryFn: () =>
+      personnelScoreService.getScoredPersonnel(selectedFY, null, { includeAllPersonnel: true }),
     enabled: Boolean(myPersonId),
   });
 

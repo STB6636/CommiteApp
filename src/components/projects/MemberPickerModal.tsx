@@ -271,7 +271,7 @@ export function MemberPickerModal({
           checked={isSelected}
           onChange={() => togglePerson(p.id)}
           className="w-4 h-4 shrink-0 rounded cursor-pointer"
-          style={{ accentColor: locked ? '#DC2626' : '#C2410C' }}
+          style={{ accentColor: locked ? '#DC2626' : '#B86B4B' }}
         />
 
         <div className="min-w-0 flex-1">
@@ -497,7 +497,7 @@ export function MemberPickerModal({
               checked={groupByOrg}
               onChange={(e) => setGroupByOrg(e.target.checked)}
               className="w-3.5 h-3.5 rounded cursor-pointer"
-              style={{ accentColor: '#C2410C' }}
+              style={{ accentColor: '#B86B4B' }}
             />
             <span>จัดกลุ่มตามสังกัด</span>
           </label>

@@ -270,7 +270,7 @@ describe('Phase 2: DOM Interactions (ConfirmDialog, ResponsiveModal, ToastContai
     expect(useUiStore.getState().selectedFY).toBe('2569');
     expect(invalidateSpy).toHaveBeenCalledTimes(1);
 
-    // SuperAdmin settings accordion toggles its 6 children
+    // SuperAdmin settings accordion toggles its children
     const accordionBtn = Array.from(container.querySelectorAll('button')).find((b) =>
       b.textContent?.includes('ตั้งค่าระบบ')
     );
@@ -280,7 +280,7 @@ describe('Phase 2: DOM Interactions (ConfirmDialog, ResponsiveModal, ToastContai
       accordionBtn!.click();
     });
     expect(accordionBtn?.getAttribute('aria-expanded')).toBe('true');
-    expect(container.textContent).toContain('โครงสร้างหน่วยงาน');
+    expect(container.textContent).toContain('ประเภทคณะกรรมการ');
     expect(container.textContent).toContain('ตั้งค่าทั่วไป');
 
     // Logout button triggers ConfirmDialog (variant='logout') with userCard

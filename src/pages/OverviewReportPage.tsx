@@ -109,6 +109,7 @@ export function OverviewReportPage() {
   const selectedFY = useUiStore((s) => s.selectedFY);
   const systemName = useUiStore((s) => s.systemName);
   const orgName = useUiStore((s) => s.orgName);
+  const orgSub = useUiStore((s) => s.orgSub);
   const logoUrl = useUiStore((s) => s.logoUrl);
   const setAvailableFYs = useUiStore((s) => s.setAvailableFYs);
   const setActivePersonProfileId = useUiStore((s) => s.setActivePersonProfileId);
@@ -452,9 +453,9 @@ export function OverviewReportPage() {
       conditionText,
       columns: cols,
       systemName: settings.systemName || systemName,
-      orgName: settings.orgName || orgName,
-      orgSub: settings.orgSub || '',
-      logoUrl: settings.logoUrl || logoUrl,
+      orgName,
+      orgSub,
+      logoUrl,
       theme: 'orange',
     });
     setPdfHtml(html);
