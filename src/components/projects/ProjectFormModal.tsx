@@ -40,8 +40,7 @@ import type {
   WorkType,
 } from '@/types/commite.types';
 import {
-  isInspectionCommittee,
-  isTorOrPriceCommittee,
+  isAllowedTorInspectPair,
   validateProjectRules,
 } from '@/utils/committeeRules';
 import { formatFySeqLabel, fyOf } from '@/utils/fiscalYear';
@@ -346,14 +345,21 @@ export function ProjectFormModal({
 
   // Helper: find duplicate committee group(s) for a member in other committees of this project
   const findDuplicateGroup = (personId: string, currentComIdx: number): string => {
-    const groups: CommitteeGroupKey[] = [];
+    const otherIndices: number[] = [];
     for (let i = 0; i < committees.length; i += 1) {
       if (i === currentComIdx) continue;
       if (committees[i].members.includes(personId)) {
-        groups.push(committees[i].group_key);
+        otherIndices.push(i);
       }
     }
-    return groups.join(', ');
+    if (
+      allowSameTorInspect &&
+      otherIndices.length === 1 &&
+      isAllowedTorInspectPair(committees[currentComIdx], committees[otherIndices[0]])
+    ) {
+      return '';
+    }
+    return otherIndices.map((i) => committees[i].group_key).join(', ');
   };
 
   // Committee mutators
@@ -441,20 +447,11 @@ export function ProjectFormModal({
   const pickerUsedElsewhere = useMemo(() => {
     if (pickerComIdx === null) return {};
     const targetCom = committees[pickerComIdx];
-    const targetCtype = targetCom
-      ? isOtherCtypeValue(targetCom.ctype)
-        ? targetCom.ctype_other || targetCom.ctype
-        : targetCom.ctype
-      : '';
     const groupsByPerson = new Map<string, CommitteeGroupKey[]>();
     committees.forEach((c, idx) => {
       if (idx === pickerComIdx) return;
-      if (allowSameTorInspect && targetCtype) {
-        const otherCtype = isOtherCtypeValue(c.ctype) ? c.ctype_other || c.ctype : c.ctype;
-        const isAllowedPair =
-          (isTorOrPriceCommittee(targetCtype) && isInspectionCommittee(otherCtype)) ||
-          (isInspectionCommittee(targetCtype) && isTorOrPriceCommittee(otherCtype));
-        if (isAllowedPair) return;
+      if (allowSameTorInspect && targetCom && isAllowedTorInspectPair(targetCom, c)) {
+        return;
       }
       for (const pid of c.members) {
         const list = groupsByPerson.get(pid);
@@ -635,7 +632,9 @@ export function ProjectFormModal({
       force: false,
     });
 
-    if (ruleCheck.errors.length > 0 || ruleCheck.warns.length > 0) {
+    const blockingWarns = ruleCheck.warns.filter((w) => !w.startsWith('[ข้อยกเว้น'));
+
+    if (ruleCheck.errors.length > 0 || blockingWarns.length > 0) {
       setConflictState({
         open: true,
         errors: ruleCheck.errors,

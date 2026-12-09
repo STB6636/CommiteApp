@@ -6,6 +6,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { DatabaseManagementPage } from '@/pages/DatabaseManagementPage';
 import type { CommiteDbHealth, CommitePurgeResult } from '@/types/commite.types';
 
+(globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
 const getDbHealthMock = vi.fn();
 const backfillFySeqMock = vi.fn();
 const purgeTestDataMock = vi.fn();
@@ -224,6 +226,42 @@ describe('DatabaseManagementPage', () => {
 
     expect(confirmDialogMock).toHaveBeenCalledTimes(1);
     expect(backfillFySeqMock).toHaveBeenCalledTimes(1);
+    expect(toastSuccessMock).toHaveBeenCalled();
+  });
+
+  it('supports switching purge mode to audit_logs_only and calls purgeTestData with audit_logs_only', async () => {
+    confirmDialogMock.mockResolvedValueOnce(true);
+    purgeTestDataMock.mockResolvedValueOnce({
+      ok: true,
+      mode: 'audit_logs_only',
+      deleted: { audit_logs: 42 },
+    } satisfies CommitePurgeResult);
+    await renderPage();
+
+    const auditRadio = container.querySelector(
+      'input[type="radio"][value="audit_logs_only"]'
+    ) as HTMLInputElement | null;
+    expect(auditRadio).not.toBeNull();
+
+    await act(async () => {
+      auditRadio!.click();
+    });
+    expect(auditRadio!.checked).toBe(true);
+
+    const input = container.querySelector('#purge-confirm-input') as HTMLInputElement;
+    const purgeBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('ล้างข้อมูลตามโหมดที่เลือก')
+    )!;
+
+    await act(async () => {
+      setInputValue(input, 'DELETE TEST DATA');
+    });
+    await act(async () => {
+      purgeBtn.click();
+    });
+    await flushPromises();
+
+    expect(purgeTestDataMock).toHaveBeenCalledWith('audit_logs_only');
     expect(toastSuccessMock).toHaveBeenCalled();
   });
 });
