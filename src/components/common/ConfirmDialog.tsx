@@ -41,8 +41,8 @@ const WARNING_TONE_CLASSES: Record<
     defaultIcon: 'fa-solid fa-triangle-exclamation',
   },
   info: {
-    box: 'bg-[#EBEBD8] dark:bg-[#2B3522] border-[#D8DEC9] dark:border-[#343E2B] text-[#455230] dark:text-[#D6DEC4]',
-    icon: 'text-[#637545] dark:text-[#9BA685]',
+    box: 'bg-[#E6F3E8] dark:bg-[#1F3639] border-[#D6E5D8] dark:border-[#2D4044] text-[#2F5D62] dark:text-[#C4DFAA]',
+    icon: 'text-[#558E93] dark:text-[#73A9AD]',
     defaultIcon: 'fa-solid fa-shield-halved',
   },
 };
@@ -97,20 +97,20 @@ export function ConfirmDialog() {
     ? 'bg-gradient-to-r from-rose-500 to-red-600'
     : isWarning
       ? 'bg-gradient-to-r from-amber-500 to-orange-500'
-      : 'bg-gradient-to-r from-[#455230] via-[#637545] to-[#9BA685]';
+      : 'bg-gradient-to-r from-[#2F5D62] via-[#558E93] to-[#73A9AD]';
 
   const iconBadgeClass = isDanger
     ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/20'
     : isWarning
       ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/25'
-      : 'bg-[#637545]/12 text-[#637545] dark:text-[#9BA685] ring-1 ring-[#637545]/25';
+      : 'bg-[#558E93]/12 text-[#558E93] dark:text-[#73A9AD] ring-1 ring-[#558E93]/25';
 
   const confirmBtnClass =
     isDanger || isLogout
       ? 'bg-rose-600 hover:bg-rose-700 focus:ring-rose-500/50'
       : isWarning
         ? 'bg-amber-600 hover:bg-amber-700 focus:ring-amber-500/50'
-        : 'bg-gradient-to-r from-[#455230] to-[#637545] hover:brightness-105 focus:ring-[#637545]/50';
+        : 'bg-gradient-to-r from-[#2F5D62] to-[#558E93] hover:brightness-105 focus:ring-[#558E93]/50';
 
   const iconClass = normalizeFaClass(options.icon, getDefaultIcon(variant));
   const confirmBtnIconClass = options.confirmIcon
@@ -147,7 +147,7 @@ export function ConfirmDialog() {
       className="fixed inset-0 z-[10050] flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4"
     >
       <div
-        className={`bma-confirm-enter w-full ${WIDTH_CLASSES[maxWidthKey]} rounded-2xl bg-white dark:bg-[#1D2218] border border-[#D8DEC9] dark:border-[#343E2B] shadow-2xl overflow-hidden`}
+        className={`bma-confirm-enter w-full ${WIDTH_CLASSES[maxWidthKey]} rounded-2xl bg-white dark:bg-[#182224] border border-[#D6E5D8] dark:border-[#2D4044] shadow-2xl overflow-hidden`}
       >
         <div className={`h-1 w-full ${topBarClass}`} />
 
@@ -157,7 +157,7 @@ export function ConfirmDialog() {
               type="button"
               onClick={() => respond(false)}
               aria-label="ปิดหน้าต่าง"
-              className="absolute top-4 right-4 w-8 h-8 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-[#EBEBD8] hover:bg-[#EBEBD8]/60 dark:hover:bg-white/10 flex items-center justify-center transition"
+              className="absolute top-4 right-4 w-8 h-8 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-[#E6F3E8] hover:bg-[#E6F3E8]/60 dark:hover:bg-white/10 flex items-center justify-center transition"
             >
               <i className="fa-solid fa-xmark" />
             </button>
@@ -170,29 +170,29 @@ export function ConfirmDialog() {
 
             <h3
               id={titleId}
-              className="font-extrabold text-base text-slate-900 dark:text-[#F2F4EC] mt-3 leading-snug"
+              className="font-extrabold text-base text-slate-900 dark:text-[#EEF5F4] mt-3 leading-snug"
             >
               {options.title}
             </h3>
             {options.subtitle && (
-              <p className="text-xs text-slate-500 dark:text-[#A4B094] mt-1">{options.subtitle}</p>
+              <p className="text-xs text-slate-500 dark:text-[#94B2B0] mt-1">{options.subtitle}</p>
             )}
 
             {options.userCard && (
-              <div className="mt-4 rounded-xl bg-[#F6F6EC] dark:bg-[#262D20] border border-[#D8DEC9] dark:border-[#343E2B] p-3 flex items-center gap-3 text-left">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#455230] to-[#637545] text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm">
+              <div className="mt-4 rounded-xl bg-[#FBF9EB] dark:bg-[#202D30] border border-[#D6E5D8] dark:border-[#2D4044] p-3 flex items-center gap-3 text-left">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2F5D62] to-[#558E93] text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm">
                   {options.userCard.initials}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="font-extrabold text-sm text-slate-800 dark:text-[#F2F4EC] truncate">
+                  <div className="font-extrabold text-sm text-slate-800 dark:text-[#EEF5F4] truncate">
                     {options.userCard.name}
                   </div>
                   <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EBEBD8] dark:bg-[#2B3522] text-[#455230] dark:text-[#D6DEC4] shrink-0">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F3E8] dark:bg-[#1F3639] text-[#2F5D62] dark:text-[#C4DFAA] shrink-0">
                       {options.userCard.role}
                     </span>
                     {options.userCard.org && (
-                      <span className="text-[11px] text-slate-500 dark:text-[#A4B094] truncate">
+                      <span className="text-[11px] text-slate-500 dark:text-[#94B2B0] truncate">
                         {options.userCard.org}
                       </span>
                     )}
@@ -202,7 +202,7 @@ export function ConfirmDialog() {
             )}
 
             {options.message && (
-              <p className="mt-3 text-xs text-slate-600 dark:text-[#D6DEC4]/85 leading-relaxed">
+              <p className="mt-3 text-xs text-slate-600 dark:text-[#C4DFAA]/85 leading-relaxed">
                 {options.message}
               </p>
             )}
@@ -230,12 +230,12 @@ export function ConfirmDialog() {
                 <div className="min-w-0 pt-0.5">
                   <h3
                     id={titleId}
-                    className="font-extrabold text-base text-slate-900 dark:text-[#F2F4EC] leading-snug"
+                    className="font-extrabold text-base text-slate-900 dark:text-[#EEF5F4] leading-snug"
                   >
                     {options.title}
                   </h3>
                   {options.subtitle && (
-                    <p className="text-xs text-slate-500 dark:text-[#A4B094] mt-0.5">
+                    <p className="text-xs text-slate-500 dark:text-[#94B2B0] mt-0.5">
                       {options.subtitle}
                     </p>
                   )}
@@ -245,27 +245,27 @@ export function ConfirmDialog() {
                 type="button"
                 onClick={() => respond(false)}
                 aria-label="ปิดหน้าต่าง"
-                className="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-[#EBEBD8] hover:bg-[#EBEBD8]/60 dark:hover:bg-white/10 flex items-center justify-center shrink-0 transition"
+                className="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-[#E6F3E8] hover:bg-[#E6F3E8]/60 dark:hover:bg-white/10 flex items-center justify-center shrink-0 transition"
               >
                 <i className="fa-solid fa-xmark" />
               </button>
             </div>
 
             {options.message && (
-              <p className="mt-3.5 text-sm text-slate-600 dark:text-[#D6DEC4]/90 leading-relaxed whitespace-pre-line">
+              <p className="mt-3.5 text-sm text-slate-600 dark:text-[#C4DFAA]/90 leading-relaxed whitespace-pre-line">
                 {options.message}
               </p>
             )}
 
             {options.targetCard && (
-              <div className="mt-4 rounded-xl bg-[#F6F6EC] dark:bg-[#262D20] border border-[#D8DEC9] dark:border-[#343E2B] p-3.5 flex items-center gap-3">
+              <div className="mt-4 rounded-xl bg-[#FBF9EB] dark:bg-[#202D30] border border-[#D6E5D8] dark:border-[#2D4044] p-3.5 flex items-center gap-3">
                 <div
                   className={`w-10 h-10 rounded-xl ${
                     isDanger
                       ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
                       : isWarning
                         ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                        : 'bg-[#637545]/12 text-[#637545] dark:text-[#9BA685]'
+                        : 'bg-[#558E93]/12 text-[#558E93] dark:text-[#73A9AD]'
                   } flex items-center justify-center shrink-0`}
                 >
                   <i
@@ -277,17 +277,17 @@ export function ConfirmDialog() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-extrabold text-sm text-slate-800 dark:text-[#F2F4EC] break-words">
+                    <span className="font-extrabold text-sm text-slate-800 dark:text-[#EEF5F4] break-words">
                       {options.targetCard.title}
                     </span>
                     {options.targetCard.badge && (
-                      <code className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#EBEBD8] dark:bg-[#2B3522] text-[#455230] dark:text-[#D6DEC4]">
+                      <code className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#E6F3E8] dark:bg-[#1F3639] text-[#2F5D62] dark:text-[#C4DFAA]">
                         {options.targetCard.badge}
                       </code>
                     )}
                   </div>
                   {options.targetCard.subtitle && (
-                    <p className="text-xs text-slate-500 dark:text-[#A4B094] mt-0.5 truncate">
+                    <p className="text-xs text-slate-500 dark:text-[#94B2B0] mt-0.5 truncate">
                       {options.targetCard.subtitle}
                     </p>
                   )}
@@ -307,26 +307,26 @@ export function ConfirmDialog() {
                   return (
                     <div
                       key={`${item.keyName || item.label}-${idx}`}
-                      className="rounded-xl bg-[#F6F6EC] dark:bg-[#262D20] border border-[#D8DEC9] dark:border-[#343E2B] p-3 space-y-1.5"
+                      className="rounded-xl bg-[#FBF9EB] dark:bg-[#202D30] border border-[#D6E5D8] dark:border-[#2D4044] p-3 space-y-1.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-extrabold text-slate-800 dark:text-[#F2F4EC]">
+                        <span className="text-xs font-extrabold text-slate-800 dark:text-[#EEF5F4]">
                           {item.label}
                         </span>
                         {item.keyName && (
-                          <code className="text-[10px] px-1.5 py-0.5 rounded bg-[#EBEBD8] dark:bg-[#2B3522] text-[#455230] dark:text-[#D6DEC4]">
+                          <code className="text-[10px] px-1.5 py-0.5 rounded bg-[#E6F3E8] dark:bg-[#1F3639] text-[#2F5D62] dark:text-[#C4DFAA]">
                             {item.keyName}
                           </code>
                         )}
                       </div>
 
                       <div className="flex items-start gap-2">
-                        <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-200/90 dark:bg-[#343E2B] text-slate-600 dark:text-[#A4B094] mt-0.5">
+                        <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-200/90 dark:bg-[#2D4044] text-slate-600 dark:text-[#94B2B0] mt-0.5">
                           เดิม
                         </span>
                         {hasOld ? (
                           <span
-                            className={`${valueFontClass} text-slate-500 dark:text-[#A4B094] ${
+                            className={`${valueFontClass} text-slate-500 dark:text-[#94B2B0] ${
                               item.monospace ? '' : 'line-through'
                             }`}
                           >
@@ -338,12 +338,12 @@ export function ConfirmDialog() {
                       </div>
 
                       <div className="flex items-start gap-2">
-                        <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#EBEBD8] dark:bg-[#2B3522] text-[#455230] dark:text-[#D6DEC4] mt-0.5">
+                        <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#E6F3E8] dark:bg-[#1F3639] text-[#2F5D62] dark:text-[#C4DFAA] mt-0.5">
                           ใหม่
                         </span>
                         {hasNew ? (
                           <span
-                            className={`${valueFontClass} font-bold text-[#637545] dark:text-[#9BA685]`}
+                            className={`${valueFontClass} font-bold text-[#558E93] dark:text-[#73A9AD]`}
                           >
                             {item.newValue}
                           </span>
@@ -373,7 +373,7 @@ export function ConfirmDialog() {
         )}
 
         <div
-          className={`px-6 py-4 bg-[#F6F6EC] dark:bg-[#262D20]/80 border-t border-[#D8DEC9] dark:border-[#343E2B] ${
+          className={`px-6 py-4 bg-[#FBF9EB] dark:bg-[#202D30]/80 border-t border-[#D6E5D8] dark:border-[#2D4044] ${
             isLogout ? 'grid grid-cols-2 gap-2.5' : 'flex items-center justify-end gap-2.5'
           }`}
         >
@@ -381,7 +381,7 @@ export function ConfirmDialog() {
             ref={cancelBtnRef}
             type="button"
             onClick={() => respond(false)}
-            className="px-4 py-2 rounded-xl text-xs font-bold transition inline-flex items-center justify-center gap-1.5 border border-[#D8DEC9] dark:border-[#343E2B] bg-white dark:bg-[#1D2218] text-[#455230] dark:text-[#D6DEC4] hover:bg-[#EBEBD8] dark:hover:bg-[#2B3522] focus:outline-none focus:ring-2 focus:ring-[#637545]/40"
+            className="px-4 py-2 rounded-xl text-xs font-bold transition inline-flex items-center justify-center gap-1.5 border border-[#D6E5D8] dark:border-[#2D4044] bg-white dark:bg-[#182224] text-[#2F5D62] dark:text-[#C4DFAA] hover:bg-[#E6F3E8] dark:hover:bg-[#1F3639] focus:outline-none focus:ring-2 focus:ring-[#558E93]/40"
           >
             <span>{cancelLabel}</span>
           </button>

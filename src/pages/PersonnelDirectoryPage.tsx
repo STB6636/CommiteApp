@@ -368,7 +368,7 @@ export function PersonnelDirectoryPage() {
       headerRow.fill = {
         type: 'pattern',
         pattern: 'solid',
-        fgColor: { argb: 'FF637545' },
+        fgColor: { argb: 'FF558E93' },
       };
       headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
       headerRow.height = 24;

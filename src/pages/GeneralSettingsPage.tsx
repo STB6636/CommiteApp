@@ -353,12 +353,12 @@ export function GeneralSettingsPage() {
         className="bma-card p-5"
         style={{
           border: unlockAll
-            ? `2px solid ${isDark ? '#9BA685' : '#637545'}`
+            ? `2px solid ${isDark ? '#73A9AD' : '#558E93'}`
             : '1px solid var(--border)',
           backgroundColor: unlockAll
             ? isDark
               ? 'rgba(234, 88, 12, 0.14)'
-              : '#F6F6EC'
+              : '#FBF9EB'
             : 'var(--surface)',
         }}
       >
@@ -370,7 +370,7 @@ export function GeneralSettingsPage() {
                 backgroundColor: unlockAll
                   ? isDark
                     ? 'rgba(234, 88, 12, 0.3)'
-                    : '#EBEBD8'
+                    : '#E6F3E8'
                   : 'var(--surface2)',
                 color: unlockAll ? 'var(--brand-1)' : 'var(--muted)',
               }}
@@ -386,7 +386,7 @@ export function GeneralSettingsPage() {
                   className="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
                   style={
                     unlockAll
-                      ? { backgroundColor: '#637545', color: '#FFFFFF' }
+                      ? { backgroundColor: '#558E93', color: '#FFFFFF' }
                       : { backgroundColor: 'var(--chip)', color: 'var(--chip-tx)' }
                   }
                 >

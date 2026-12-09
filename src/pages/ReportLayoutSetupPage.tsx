@@ -207,7 +207,7 @@ export function ReportLayoutSetupPage() {
       ? '#16A34A'
       : totalPercent > 100
         ? '#DC2626'
-        : '#637545';
+        : '#558E93';
 
   const tabLabel = activeTab === 'overview' ? 'รายงานภาพรวม' : 'รายงานรายบุคคล';
   const tagHint =
@@ -433,7 +433,7 @@ export function ReportLayoutSetupPage() {
                   value={Math.max(4, Math.min(60, col.width))}
                   onChange={(e) => handleWidthChange(col.key, Number(e.target.value))}
                   aria-label={`สไลเดอร์ความกว้าง ${col.label}`}
-                  className="w-full accent-[#637545] cursor-pointer h-1.5"
+                  className="w-full accent-[#558E93] cursor-pointer h-1.5"
                 />
               </div>
             ))}
@@ -485,7 +485,7 @@ export function ReportLayoutSetupPage() {
               <div
                 className="rounded-xl p-4 shadow-inner overflow-x-auto"
                 style={{
-                  backgroundColor: isDark ? '#141811' : '#FFFFFF',
+                  backgroundColor: isDark ? '#111819' : '#FFFFFF',
                   border: '1px solid var(--border)',
                 }}
               >

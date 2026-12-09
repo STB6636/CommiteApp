@@ -1,44 +1,44 @@
 /* ============================================================================
- * BMA Enterprise Design System V2.6 — Commite App Olive & Sage Nature Edition
- * Palette: ColorHunt Olive & Sage Nature (#EBEBD8, #637545, #455230, #9BA685)
+ * BMA Enterprise Design System V2.5 — Commite App Pastel Coastal Mint & Cream Edition
+ * Palette: ColorHunt Pastel Coastal Mint & Cream (#F5F0BB, #C4DFAA, #90C8AC, #73A9AD)
  * Font: Google Font Sarabun
  * ============================================================================ */
 
 :root {
   color-scheme: light;
 
-  /* --- Core Olive & Sage Nature Brand Tokens (Light) --- */
-  --brand-0: #455230;
-  --brand-1: #637545;
-  --brand-2: #9BA685;
+  /* --- Core Pastel Coastal Mint & Cream Brand Tokens (Light) --- */
+  --brand-0: #2F5D62;
+  --brand-1: #558E93;
+  --brand-2: #73A9AD;
 
-  --bg: #F6F6EC;
+  --bg: #FBF9EB;
   --surface: #FFFFFF;
-  --surface2: #EBEBD8;
-  --border: #D8DEC9;
+  --surface2: #F5F5E4;
+  --border: #D6E5D8;
   --text: #1E293B;
   --muted: #64748B;
 
-  --thead: #ECEFE3;
-  --thead-tx: #455230;
-  --rowhover: #F2F4EA;
-  --chip: #EBEBD8;
-  --chip-tx: #455230;
+  --thead: #EBF4EC;
+  --thead-tx: #2F5D62;
+  --rowhover: #F3F8F2;
+  --chip: #E6F3E8;
+  --chip-tx: #2F5D62;
 
-  --sidebar-bg: linear-gradient(180deg, #455230 0%, #52613A 55%, #637545 100%);
-  --header-bg: linear-gradient(120deg, #637545 0%, #768857 55%, #9BA685 100%);
+  --sidebar-bg: linear-gradient(180deg, #2F5D62 0%, #457A7F 55%, #5D9499 100%);
+  --header-bg: linear-gradient(120deg, #4F8A8F 0%, #73A9AD 55%, #90C8AC 100%);
 
   /* Legacy / Shared BMA Aliases */
-  --bma-primary: #637545;
-  --bma-primary-hover: #455230;
-  --bma-primary-light: #9BA685;
-  --bma-primary-soft: rgba(99, 117, 69, 0.14);
+  --bma-primary: #558E93;
+  --bma-primary-hover: #2F5D62;
+  --bma-primary-light: #73A9AD;
+  --bma-primary-soft: rgba(85, 142, 147, 0.14);
   --gold-bma: #F6DE51;
 
   --bma-canvas: var(--bg);
   --bma-surface-1: var(--surface);
   --bma-surface-2: var(--surface2);
-  --bma-surface-info: #EFF2E6;
+  --bma-surface-info: #EEF6F0;
   --bma-border: var(--border);
   --bma-text-primary: var(--text);
   --bma-text-secondary: #475569;
@@ -48,7 +48,7 @@
   --bma-thead-text: var(--thead-tx);
   --bma-thead-border: var(--border);
 
-  --shadow-card: 0 4px 20px 0 rgba(69, 82, 48, 0.08);
+  --shadow-card: 0 4px 20px 0 rgba(47, 93, 98, 0.08);
 
   /* BMA 2-Logo 3D Flip Loader Default Logos */
   --logo-bma: url('https://pr-bangkok.com/wp-content/uploads/2025/06/231116_BMA-Emblem_Edited_Green-600x600.png');
@@ -56,43 +56,43 @@
 }
 
 /* ============================================================================
- * Eye-Care Dark Mode (Deep Forest Charcoal)
+ * Eye-Care Dark Mode (Deep Coastal Slate)
  * ============================================================================ */
 html.dark {
   color-scheme: dark;
 
-  --brand-0: #D6DEC4;
-  --brand-1: #9BA685;
-  --brand-2: #B7C3A1;
+  --brand-0: #C4DFAA;
+  --brand-1: #90C8AC;
+  --brand-2: #73A9AD;
 
-  --bg: #141811;
-  --surface: #1D2218;
-  --surface2: #262D20;
-  --border: #343E2B;
-  --text: #F2F4EC;
-  --muted: #A6B297;
+  --bg: #111819;
+  --surface: #182224;
+  --surface2: #202D30;
+  --border: #2D4044;
+  --text: #EEF5F4;
+  --muted: #94B2B0;
 
-  --thead: #232A1D;
-  --thead-tx: #D6DEC4;
-  --rowhover: #21271B;
-  --chip: #2B3522;
-  --chip-tx: #D6DEC4;
+  --thead: #1D2A2D;
+  --thead-tx: #C4DFAA;
+  --rowhover: #1B272A;
+  --chip: #1F3639;
+  --chip-tx: #C4DFAA;
 
-  --sidebar-bg: linear-gradient(180deg, #192014 0%, #232C1B 100%);
-  --header-bg: linear-gradient(120deg, #2E3822 0%, #3E4B2D 100%);
+  --sidebar-bg: linear-gradient(180deg, #132022 0%, #1C2F32 100%);
+  --header-bg: linear-gradient(120deg, #223A3E 0%, #2F5257 100%);
 
-  --bma-primary: #9BA685;
-  --bma-primary-hover: #B7C3A1;
-  --bma-primary-light: #C6D1B2;
-  --bma-primary-soft: rgba(155, 166, 133, 0.16);
+  --bma-primary: #90C8AC;
+  --bma-primary-hover: #C4DFAA;
+  --bma-primary-light: #73A9AD;
+  --bma-primary-soft: rgba(144, 200, 172, 0.16);
 
   --bma-canvas: var(--bg);
   --bma-surface-1: var(--surface);
   --bma-surface-2: var(--surface2);
-  --bma-surface-info: rgba(99, 117, 69, 0.18);
+  --bma-surface-info: rgba(115, 169, 173, 0.16);
   --bma-border: var(--border);
   --bma-text-primary: var(--text);
-  --bma-text-secondary: #D4DEC2;
+  --bma-text-secondary: #C8DDD7;
   --bma-text-muted: var(--muted);
 
   --bma-thead-bg: var(--thead);
@@ -183,7 +183,7 @@ html.dark .bma-label {
 
 .bma-input:focus {
   border-color: var(--brand-1);
-  box-shadow: 0 0 0 3px rgba(99, 117, 69, 0.22);
+  box-shadow: 0 0 0 3px rgba(85, 142, 147, 0.22);
 }
 
 html.dark .bma-input {
@@ -194,7 +194,7 @@ html.dark .bma-input {
 
 html.dark .bma-input:focus {
   border-color: var(--brand-1);
-  box-shadow: 0 0 0 3px rgba(155, 166, 133, 0.24);
+  box-shadow: 0 0 0 3px rgba(144, 200, 172, 0.24);
 }
 
 .bma-btn-primary {
@@ -203,13 +203,13 @@ html.dark .bma-input:focus {
   justify-content: center;
   gap: 0.45rem;
   border-radius: 0.75rem;
-  background: linear-gradient(135deg, #455230 0%, #56663C 55%, #637545 100%);
+  background: linear-gradient(135deg, #2F5D62 0%, #457A7F 55%, #558E93 100%);
   color: #FFFFFF;
   font-weight: 700;
   font-size: 0.8125rem;
   padding: 0.55rem 1.05rem;
   border: 1px solid transparent;
-  box-shadow: 0 4px 12px rgba(69, 82, 48, 0.24);
+  box-shadow: 0 4px 12px rgba(47, 93, 98, 0.24);
   cursor: pointer;
   transition: transform 0.14s ease, filter 0.15s ease, box-shadow 0.15s ease;
 }
@@ -217,7 +217,7 @@ html.dark .bma-input:focus {
 .bma-btn-primary:hover:not(:disabled) {
   transform: translateY(-1px);
   filter: brightness(1.06);
-  box-shadow: 0 6px 18px rgba(69, 82, 48, 0.32);
+  box-shadow: 0 6px 18px rgba(47, 93, 98, 0.32);
 }
 
 .bma-btn-primary:active:not(:disabled) {
@@ -285,10 +285,10 @@ html.dark .bma-btn-outline:hover:not(:disabled) {
 }
 
 .tagbtn.on {
-  background: linear-gradient(135deg, #455230, #637545);
-  border-color: #637545;
+  background: linear-gradient(135deg, #2F5D62, #558E93);
+  border-color: #558E93;
   color: #FFFFFF;
-  box-shadow: 0 3px 10px rgba(69, 82, 48, 0.22);
+  box-shadow: 0 3px 10px rgba(47, 93, 98, 0.22);
 }
 
 /* ============================================================================
@@ -341,22 +341,22 @@ table.tbl tr.grp td {
   text-align: left;
   border-radius: 1.05rem;
   padding: 1.05rem 1.2rem;
-  background: linear-gradient(135deg, #455230 0%, #637545 100%);
+  background: linear-gradient(135deg, #3E7278 0%, #5D9499 100%);
   color: #FFFFFF !important;
-  box-shadow: 0 10px 25px -5px rgba(69, 82, 48, 0.24), 0 4px 10px -2px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 10px 25px -5px rgba(47, 93, 98, 0.24), 0 4px 10px -2px rgba(0, 0, 0, 0.08);
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
   border: 1px solid rgba(255, 255, 255, 0.24);
   z-index: 1;
 }
 
 html.dark .stat-card {
-  background: linear-gradient(135deg, #3A4728 0%, #52613A 100%);
+  background: linear-gradient(135deg, #2B5055 0%, #3E7278 100%);
   color: #FFFFFF;
 }
 
 .stat-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 18px 34px -6px rgba(69, 82, 48, 0.32), 0 6px 14px -4px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 18px 34px -6px rgba(47, 93, 98, 0.32), 0 6px 14px -4px rgba(0, 0, 0, 0.12);
 }
 
 .stat-card .deco-1,

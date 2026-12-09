@@ -20,13 +20,13 @@ export function PortalAccessBlockedPage() {
     'ระบบนี้เชื่อมต่อการยืนยันตัวตนแบบ Single Sign-On กับ Portal SSO-VR และไม่อนุญาตให้เข้าผ่านลิงก์โดยตรง กรุณาเปิดใช้งานผ่านหน้า Portal ส่วนกลาง';
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#455230] via-[#52613A] to-[#637545] dark:from-[#141811] dark:via-[#232C1B] dark:to-[#2E3822] px-4 py-10">
-      <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1D2218] shadow-2xl border border-[#D8DEC9] dark:border-[#343E2B] overflow-hidden">
-        <div className="bg-gradient-to-r from-[#455230] via-[#56663C] to-[#637545] border-b-[3px] border-[#F6DE51] px-6 py-7 text-center text-white">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#2F5D62] via-[#457A7F] to-[#558E93] dark:from-[#111819] dark:via-[#1C2F32] dark:to-[#223A3E] px-4 py-10">
+      <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#182224] shadow-2xl border border-[#D6E5D8] dark:border-[#2D4044] overflow-hidden">
+        <div className="bg-gradient-to-r from-[#2F5D62] via-[#457A7F] to-[#558E93] border-b-[3px] border-[#F6DE51] px-6 py-7 text-center text-white">
           <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-white/15 border border-[#F6DE51]/55 flex items-center justify-center shadow-lg">
             <i className="fa-solid fa-lock text-2xl text-[#F6DE51]" />
           </div>
-          <p className="text-xs font-bold tracking-wider text-[#EBEBD8] uppercase">
+          <p className="text-xs font-bold tracking-wider text-[#E6F3E8] uppercase">
             Portal-Only Access Policy
           </p>
           <h1 className="text-xl font-extrabold mt-1">ระบบบริหารจัดการรายชื่อคณะกรรมการ</h1>
@@ -48,13 +48,13 @@ export function PortalAccessBlockedPage() {
           {PORTAL_HOME_URL ? (
             <a
               href={PORTAL_HOME_URL}
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-[#455230] to-[#637545] hover:from-[#3A4728] hover:to-[#52613A] text-white font-bold text-sm shadow-lg shadow-stone-900/20 transition"
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-[#2F5D62] to-[#558E93] hover:from-[#254C50] hover:to-[#457A7F] text-white font-bold text-sm shadow-lg shadow-stone-900/20 transition"
             >
               <i className="fa-solid fa-arrow-up-right-from-square" />
               <span>ไปยังหน้าเข้าสู่ระบบ Portal SSO-VR</span>
             </a>
           ) : (
-            <div className="rounded-xl bg-[#F6F6EC] dark:bg-[#262D20] border border-[#D8DEC9] dark:border-[#343E2B] p-3 text-xs text-slate-500 dark:text-[#A6B297]">
+            <div className="rounded-xl bg-[#FBF9EB] dark:bg-[#202D30] border border-[#D6E5D8] dark:border-[#2D4044] p-3 text-xs text-slate-500 dark:text-[#94B2B0]">
               กรุณาตั้งค่า <code>VITE_PORTAL_SSO_URL</code> ใน <code>.env.local</code> หรือปิดหน้าต่างนี้แล้วเปิดใหม่จาก Portal SSO-VR
             </div>
           )}

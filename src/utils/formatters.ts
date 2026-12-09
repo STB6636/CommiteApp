@@ -66,28 +66,28 @@ export function normalizeCommitteeDisplayName(
   return `คณะกรรมการ${stripped}`;
 }
 
-/** 8 curated Olive & Sage Nature multi-tone gradient pairs (Light Mode) */
+/** 8 curated Pastel Coastal Mint & Cream multi-tone gradient pairs (Light Mode) */
 export const GRAD_L: ReadonlyArray<readonly [string, string]> = [
-  ['#455230', '#637545'], // 0: Deep Forest & Olive Moss (Primary)
-  ['#637545', '#7C8F5E'], // 1: Olive Moss & Sage Leaf
-  ['#3F6E65', '#5C9288'], // 2: Forest Teal
-  ['#4B657A', '#6D8AA1'], // 3: Slate Blue
-  ['#8C7A4B', '#B09D6B'], // 4: Warm Ochre
-  ['#5A6E58', '#7D947B'], // 5: Eucalyptus Sage
-  ['#6E5E7A', '#91809E'], // 6: Muted Plum
-  ['#6B6854', '#8F8C76'], // 7: Stone Olive
+  ['#2F5D62', '#4A8388'], // 0: Deep Coastal Teal (Primary)
+  ['#427E72', '#5B9A84'], // 1: Coastal Seafoam
+  ['#507E51', '#6B9A63'], // 2: Pistachio Leaf
+  ['#62794B', '#80965E'], // 3: Warm Sage
+  ['#3B647D', '#527C94'], // 4: Soft Coastal Slate
+  ['#7F723D', '#9B8D54'], // 5: Warm Sand
+  ['#4B7A82', '#73A9AD'], // 6: Pastel Coastal Mist
+  ['#5A8B7A', '#90C8AC'], // 7: Mint Breeze
 ];
 
-/** 8 curated Olive & Sage Nature multi-tone gradient pairs (Dark Mode) */
+/** 8 curated Pastel Coastal Mint & Cream multi-tone gradient pairs (Dark Mode) */
 export const GRAD_D: ReadonlyArray<readonly [string, string]> = [
-  ['#344023', '#4E5E36'], // 0: Deep Forest Olive
-  ['#4A5934', '#637545'], // 1: Muted Olive Moss
-  ['#2D524B', '#45736A'], // 2: Muted Forest Teal
-  ['#364B5C', '#506B82'], // 3: Muted Slate Blue
-  ['#695B36', '#8A784B'], // 4: Muted Warm Ochre
-  ['#415240', '#5D735B'], // 5: Muted Eucalyptus Sage
-  ['#52455C', '#70607D'], // 6: Muted Plum
-  ['#4F4D3E', '#6E6B58'], // 7: Muted Stone Olive
+  ['#224549', '#38686D'], // 0: Deep Coastal Teal
+  ['#2F5E55', '#467D6C'], // 1: Muted Seafoam
+  ['#3A5E3B', '#527B4C'], // 2: Muted Pistachio
+  ['#495B37', '#637648'], // 3: Muted Warm Sage
+  ['#2B4B5F', '#3F6277'], // 4: Muted Coastal Slate
+  ['#61562D', '#7D7040'], // 5: Muted Warm Sand
+  ['#355B62', '#548287'], // 6: Muted Coastal Mist
+  ['#3E6659', '#679982'], // 7: Muted Mint Breeze
 ];
 
 export interface CommitteeColorEntry {
@@ -99,10 +99,10 @@ export interface CommitteeColorEntry {
 
 /** 4 committee color palettes indexed by `seq % 4`: Green, Orange, Red, Blue */
 export const COM_PALETTE: ReadonlyArray<CommitteeColorEntry> = [
-  { k: 'green', name: 'เขียว', light: ['#455230', '#637545'], dark: ['#344023', '#4E5E36'] },
-  { k: 'orange', name: 'ส้ม', light: ['#8C7A4B', '#B09D6B'], dark: ['#695B36', '#8A784B'] },
+  { k: 'green', name: 'เขียว', light: ['#2F5D62', '#558E93'], dark: ['#224549', '#3E7278'] },
+  { k: 'orange', name: 'ส้ม', light: ['#7F723D', '#9B8D54'], dark: ['#61562D', '#7D7040'] },
   { k: 'red', name: 'แดง', light: ['#9E5B5B', '#BF7D7D'], dark: ['#754141', '#965A5A'] },
-  { k: 'blue', name: 'น้ำเงิน', light: ['#4B657A', '#6D8AA1'], dark: ['#364B5C', '#506B82'] },
+  { k: 'blue', name: 'น้ำเงิน', light: ['#3B647D', '#527C94'], dark: ['#2B4B5F', '#3F6277'] },
 ];
 
 export function getComPalettePair(seq: number, isDark = false): readonly [string, string] {
@@ -129,9 +129,9 @@ export interface WorkColorMeta {
 }
 
 export const WORK_COLOR: Record<WorkTypeKey, WorkColorMeta> = {
-  การจัดซื้อ: { l: '#4B657A', d: '#7E9BB2', i: 'shopping-cart' },
-  การจัดจ้าง: { l: '#637545', d: '#9BA685', i: 'hammer' },
-  คำสั่ง: { l: '#8C7A4B', d: '#C4B17F', i: 'scroll-text' },
+  การจัดซื้อ: { l: '#3B647D', d: '#73A9AD', i: 'shopping-cart' },
+  การจัดจ้าง: { l: '#558E93', d: '#90C8AC', i: 'hammer' },
+  คำสั่ง: { l: '#7F723D', d: '#C4DFAA', i: 'scroll-text' },
   อื่นๆ: { l: '#64748B', d: '#94A3B8', i: 'ellipsis' },
 };
 

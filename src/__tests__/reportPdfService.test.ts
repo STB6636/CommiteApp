@@ -132,7 +132,7 @@ describe('Phase 6: reportPdfService (parseReportCols, A4 HTML builders & XSS saf
       printedAt: '2026-01-15',
     });
 
-    expect(htmlOrange).toContain('#637545');
+    expect(htmlOrange).toContain('#4F8A8F');
     expect(htmlOrange).toContain('สำนักงานตรวจและบังคับการ');
     expect(htmlOrange).toContain('&lt;img src=x onerror=alert(1)&gt;สมชาย');
     expect(htmlOrange).not.toContain('<img src=x onerror=alert(1)>');

@@ -97,9 +97,9 @@ export function ResponsiveModal({
       className="fixed inset-0 flex items-end sm:items-center justify-center bg-slate-950/65 backdrop-blur-xs p-0 sm:p-4"
     >
       <div
-        className={`w-full ${SIZE_CLASSES[size]} ${panelHeightClass} ${panelClassName ?? ''} flex flex-col rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#1D2218] border border-[#D8DEC9] dark:border-[#343E2B] shadow-2xl overflow-hidden`}
+        className={`w-full ${SIZE_CLASSES[size]} ${panelHeightClass} ${panelClassName ?? ''} flex flex-col rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#182224] border border-[#D6E5D8] dark:border-[#2D4044] shadow-2xl overflow-hidden`}
       >
-        <div className="px-5 py-4 bg-gradient-to-r from-[#455230] via-[#637545] to-[#768857] dark:from-[#2E3822] dark:via-[#3E4B2D] dark:to-[#4D5E38] border-b-2 border-[#F6DE51] text-white flex items-center justify-between gap-3 shrink-0">
+        <div className="px-5 py-4 bg-gradient-to-r from-[#2F5D62] via-[#558E93] to-[#73A9AD] dark:from-[#223A3E] dark:via-[#2F5257] dark:to-[#4D5E38] border-b-2 border-[#F6DE51] text-white flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             {icon && (
               <div className="w-9 h-9 rounded-xl bg-white/15 border border-[#F6DE51]/45 flex items-center justify-center shrink-0 text-[#F6DE51]">
@@ -108,7 +108,7 @@ export function ResponsiveModal({
             )}
             <div className="min-w-0">
               <h3 className="font-extrabold text-base leading-tight truncate">{title}</h3>
-              {subtitle && <p className="text-xs text-[#EBEBD8]/90 truncate mt-0.5">{subtitle}</p>}
+              {subtitle && <p className="text-xs text-[#E6F3E8]/90 truncate mt-0.5">{subtitle}</p>}
             </div>
           </div>
           <button
@@ -125,7 +125,7 @@ export function ResponsiveModal({
         <div className={bodyClassName ?? 'flex-1 overflow-y-auto p-5'}>{children}</div>
 
         {footer && (
-          <div className="px-5 py-3.5 bg-[#F6F6EC] dark:bg-[#262D20] border-t border-[#D8DEC9] dark:border-[#343E2B] flex items-center justify-end gap-2 shrink-0">
+          <div className="px-5 py-3.5 bg-[#FBF9EB] dark:bg-[#202D30] border-t border-[#D6E5D8] dark:border-[#2D4044] flex items-center justify-end gap-2 shrink-0">
             {footer}
           </div>
         )}
