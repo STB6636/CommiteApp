@@ -32,15 +32,14 @@ const MODE_DEFAULT_SIZES: Record<BmaFlipLoaderMode, number> = {
 export function normalizeLogoUrl(url?: string | null): string {
   const raw = String(url ?? '').trim();
   if (!raw) return '';
+  // Use lh3.googleusercontent.com/d/<id> instead of drive.google.com/thumbnail
+  // because /thumbnail converts transparent PNGs to JPEG with a black background.
   const driveMatch = raw.match(/(?:\/d\/|[?&]id=|\/file\/d\/)([-\w]{25,})/);
   if (driveMatch) {
-    return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w400`;
-  }
-  if (/^https?:\/\/drive\.google\.com\/thumbnail/i.test(raw)) {
-    return raw;
+    return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
   }
   if (/^[-\w]{25,}$/.test(raw)) {
-    return `https://drive.google.com/thumbnail?id=${raw}&sz=w400`;
+    return `https://lh3.googleusercontent.com/d/${raw}`;
   }
   return raw;
 }
