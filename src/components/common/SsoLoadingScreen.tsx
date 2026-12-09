@@ -128,7 +128,7 @@ export function SsoLoadingScreen({ subtitle }: SsoLoadingScreenProps) {
     <div className="bma-pastel-giant-swing-canvas relative min-h-screen w-full flex items-center justify-center overflow-hidden px-4 py-8">
       <GiantSwingBackdrop isDark={isDark} />
 
-      <div className="relative z-10 w-full max-w-sm rounded-3xl bg-white/85 dark:bg-[#0F2320]/85 backdrop-blur-md border border-emerald-200/70 dark:border-emerald-800/60 shadow-2xl px-8 py-9 text-center">
+      <div className="relative z-10 w-full max-w-sm rounded-3xl bg-white/88 dark:bg-[#1F1712]/88 backdrop-blur-md border border-orange-200/80 dark:border-[#3D2B20] shadow-2xl px-8 py-9 text-center">
         <div className="relative mx-auto mb-6 flex h-24 w-24 items-center justify-center">
           <div
             aria-hidden="true"
@@ -145,16 +145,16 @@ export function SsoLoadingScreen({ subtitle }: SsoLoadingScreenProps) {
               />
             </div>
           ) : (
-            <div className="bma-logo-spin-glow relative flex h-20 w-20 items-center justify-center rounded-full bg-white/95 dark:bg-[#132E28]/95 border-2 border-emerald-300/80 dark:border-emerald-500/50 p-2.5">
+            <div className="bma-logo-spin-glow relative flex h-20 w-20 items-center justify-center rounded-full bg-white/95 dark:bg-[#2A1E17]/95 border-2 border-orange-300/80 dark:border-orange-500/50 p-2.5">
               <i
                 aria-hidden="true"
-                className="fa-solid fa-people-group text-3xl text-emerald-700 dark:text-emerald-300"
+                className="fa-solid fa-people-group text-3xl text-[#C2410C] dark:text-[#FB923C]"
               />
             </div>
           )}
         </div>
 
-        <h1 className="text-xl font-extrabold tracking-tight text-emerald-950 dark:text-emerald-50 inline-flex items-baseline justify-center">
+        <h1 className="text-xl font-extrabold tracking-tight text-[#7C2D12] dark:text-[#FFF7ED] inline-flex items-baseline justify-center">
           <span>กำลังเชื่อมต่อ</span>
           <span className="bma-loading-dots ml-1 inline-flex items-baseline gap-0.5" aria-hidden="true">
             <span className="bma-loading-dot">.</span>
@@ -164,7 +164,7 @@ export function SsoLoadingScreen({ subtitle }: SsoLoadingScreenProps) {
         </h1>
 
         {subtitle && (
-          <p className="mt-2.5 text-sm font-medium text-emerald-800/85 dark:text-emerald-200/80 leading-relaxed">
+          <p className="mt-2.5 text-sm font-medium text-[#9A3412]/85 dark:text-[#FDBA74]/85 leading-relaxed">
             {subtitle}
           </p>
         )}

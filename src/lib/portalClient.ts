@@ -2,7 +2,7 @@ import { PortalSsoClient } from '@/lib/portal-sso-sdk';
 import { SUPABASE_URL } from '@/lib/supabaseClient';
 
 export const PORTAL_APP_CODE = String(
-  import.meta.env.VITE_PORTAL_APP_CODE || import.meta.env.VITE_APP_CODE || 'commite-app'
+  import.meta.env.VITE_PORTAL_APP_CODE || import.meta.env.VITE_APP_CODE || 'COMMITE-APP'
 ).trim();
 
 export const PORTAL_API_URL = String(

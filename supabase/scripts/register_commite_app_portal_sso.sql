@@ -25,12 +25,12 @@ BEGIN
     auto_grant_on_provision,
     sort_order
   ) VALUES (
-    'commite-app',
+    'COMMITE-APP',
     'ระบบบริหารจัดการรายชื่อคณะกรรมการ',
     'ระบบบริหารจัดการรายชื่อคณะกรรมการจัดซื้อจัดจ้าง ตรวจรับพัสดุ ตรวจสอบเงื่อนไขเว้น 1 โครงการ และออกรายงาน (Schema: commiteapp)',
     'https://commite-stb.pages.dev/sso-callback',
     'fa-users-gear',
-    '#007B3E',
+    '#EA580C',
     'ACTIVE',
     false,
     30
