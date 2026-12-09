@@ -259,10 +259,18 @@ export function ProjectsPage() {
           return (
             <div className="space-y-1.5 min-w-[220px]">
               <div
-                className="font-bold text-sm leading-snug break-words hover:underline"
+                className="font-bold text-sm leading-snug break-words hover:underline flex flex-wrap items-center gap-1.5"
                 style={{ color: 'var(--brand-1)' }}
               >
-                {p.name}
+                <span>{p.name}</span>
+                {p.allow_same_tor_inspect && (
+                  <span
+                    className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200 no-underline"
+                    title="วงเงินไม่เกิน 100,000 บาท (อนุญาตให้กรรมการร่างขอบเขตฯ/ราคากลาง และตรวจรับพัสดุ เป็นคนเดียวกันได้)"
+                  >
+                    ≤ 100,000 บ.
+                  </span>
+                )}
               </div>
 
               {/* Project Tags */}

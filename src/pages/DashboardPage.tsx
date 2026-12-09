@@ -731,7 +731,7 @@ export function DashboardPage() {
             style={{ borderTop: '1px solid var(--border)' }}
           >
             <Link
-              to="/ranking"
+              to="/personnel"
               className="bma-btn-outline !py-1 !px-2.5 !text-xs inline-flex items-center gap-1"
             >
               <span>ดูรายชื่อบุคลากร</span>

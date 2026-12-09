@@ -39,7 +39,11 @@ import type {
   SaveProjectPayload,
   WorkType,
 } from '@/types/commite.types';
-import { validateProjectRules } from '@/utils/committeeRules';
+import {
+  isInspectionCommittee,
+  isTorOrPriceCommittee,
+  validateProjectRules,
+} from '@/utils/committeeRules';
 import { formatFySeqLabel, fyOf } from '@/utils/fiscalYear';
 import {
   WORK_OTHER,
@@ -146,6 +150,7 @@ export function ProjectFormModal({
   const [workTypeOther, setWorkTypeOther] = useState('');
   const [nature, setNature] = useState<ProjectNature>('ภายในสังกัด');
   const [projDate, setProjDate] = useState('');
+  const [allowSameTorInspect, setAllowSameTorInspect] = useState(false);
   const [committees, setCommittees] = useState<DraftCommittee[]>([createBlankCommittee('ก')]);
   const [submitting, setSubmitting] = useState(false);
 
@@ -231,6 +236,7 @@ export function ProjectFormModal({
       );
       setNature(project.nature === 'ภายนอกสังกัด' ? 'ภายนอกสังกัด' : 'ภายในสังกัด');
       setProjDate(toIsoDate(project.proj_date) || toIsoDate(new Date()));
+      setAllowSameTorInspect(Boolean(project.allow_same_tor_inspect));
 
       const hydratedComs: DraftCommittee[] =
         project.committees && project.committees.length > 0
@@ -264,6 +270,7 @@ export function ProjectFormModal({
       setWorkTypeOther('');
       setNature('ภายในสังกัด');
       setProjDate(toIsoDate(new Date()));
+      setAllowSameTorInspect(false);
       setCommittees([createBlankCommittee('ก')]);
     }
 
@@ -433,9 +440,22 @@ export function ProjectFormModal({
   // Used-elsewhere map for MemberPickerModal
   const pickerUsedElsewhere = useMemo(() => {
     if (pickerComIdx === null) return {};
+    const targetCom = committees[pickerComIdx];
+    const targetCtype = targetCom
+      ? isOtherCtypeValue(targetCom.ctype)
+        ? targetCom.ctype_other || targetCom.ctype
+        : targetCom.ctype
+      : '';
     const groupsByPerson = new Map<string, CommitteeGroupKey[]>();
     committees.forEach((c, idx) => {
       if (idx === pickerComIdx) return;
+      if (allowSameTorInspect && targetCtype) {
+        const otherCtype = isOtherCtypeValue(c.ctype) ? c.ctype_other || c.ctype : c.ctype;
+        const isAllowedPair =
+          (isTorOrPriceCommittee(targetCtype) && isInspectionCommittee(otherCtype)) ||
+          (isInspectionCommittee(targetCtype) && isTorOrPriceCommittee(otherCtype));
+        if (isAllowedPair) return;
+      }
       for (const pid of c.members) {
         const list = groupsByPerson.get(pid);
         if (list) {
@@ -450,7 +470,7 @@ export function ProjectFormModal({
       map[pid] = groups.join(', ');
     });
     return map;
-  }, [committees, pickerComIdx]);
+  }, [committees, pickerComIdx, allowSameTorInspect]);
 
   // Execute actual upload + RPC save
   const executeSave = async (force: boolean) => {
@@ -497,6 +517,7 @@ export function ProjectFormModal({
         proj_date: projDate,
         tags,
         status: project?.status || 'ดำเนินการ',
+        allow_same_tor_inspect: allowSameTorInspect,
         committees: committees.map((c, idx) => {
           const uploaded = uploadedResults.get(idx);
           return {
@@ -610,6 +631,7 @@ export function ProjectFormModal({
       members: allMembers,
       personnelById: scoredResult.byId,
       unlockAll: effectiveUnlockAll,
+      allowSameTorInspect,
       force: false,
     });
 
@@ -843,6 +865,60 @@ export function ProjectFormModal({
                 </div>
               )}
             </div>
+          </div>
+
+          {/* ≤ 100,000 THB Rule 2 Exception Toggle */}
+          <div
+            className="md:col-span-2 rounded-xl p-4 flex items-start justify-between gap-4"
+            style={{
+              backgroundColor: allowSameTorInspect
+                ? isDark
+                  ? 'rgba(16, 185, 129, 0.12)'
+                  : 'rgba(16, 185, 129, 0.08)'
+                : 'var(--surface2)',
+              border: allowSameTorInspect
+                ? '1px solid rgba(16, 185, 129, 0.45)'
+                : '1px solid var(--border)',
+            }}
+          >
+            <div className="space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  id="proj-allow-tor-inspect-label"
+                  className="text-sm font-bold text-[var(--text)]"
+                >
+                  วงเงินไม่เกิน 100,000 บาท (อนุญาตให้กรรมการร่างขอบเขตฯ/ราคากลาง และตรวจรับพัสดุ เป็นคนเดียวกันได้)
+                </span>
+                {allowSameTorInspect && (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">
+                    ≤ 100,000 บ.
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
+                ผ่อนปรนเฉพาะกฎที่ 2 ระหว่างคณะกรรมการร่างขอบเขตฯ/ราคากลาง และคณะกรรมการตรวจรับพัสดุเท่านั้น
+                (ไม่รวมคณะพิจารณาผลฯ หรือการเป็นกรรมการ 3 คณะขึ้นไป และกฎเว้น 1 โครงการยังคงมีผลตามปกติ)
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={allowSameTorInspect}
+              aria-labelledby="proj-allow-tor-inspect-label"
+              onClick={() => setAllowSameTorInspect((prev) => !prev)}
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 ${
+                allowSameTorInspect
+                  ? 'bg-emerald-500'
+                  : 'bg-slate-300 dark:bg-slate-600'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                  allowSameTorInspect ? 'translate-x-5' : 'translate-x-0'
+                }`}
+              />
+            </button>
           </div>
         </div>
 

@@ -3,8 +3,10 @@ import { formatFySeqLabel } from '@/utils/fiscalYear';
 import type {
   CommiteAuditLog,
   CommiteCommittee,
+  CommiteDbHealth,
   CommiteMember,
   CommiteProject,
+  CommitePurgeResult,
   CommiteSettingRow,
   CommiteUserPreferences,
   CommitteeGroupKey,
@@ -36,6 +38,7 @@ function hydrateProjectRow(raw: CommiteProject): CommiteProject {
   }));
   return {
     ...raw,
+    allow_same_tor_inspect: Boolean(raw.allow_same_tor_inspect),
     tags: Array.isArray(raw.tags) ? raw.tags : [],
     seq_label: raw.seq_label || formatFySeqLabel(raw.fy_seq, raw.fy),
     committees,
@@ -370,6 +373,22 @@ export const commiteService = {
     const { data, error } = await supabase.rpc('rpc_backfill_fy_seq');
     if (error) throw error;
     return data as BackfillFySeqResult;
+  },
+
+  async getDbHealth(): Promise<CommiteDbHealth> {
+    const { data, error } = await supabase.rpc('rpc_get_db_health');
+    if (error) throw error;
+    return data as CommiteDbHealth;
+  },
+
+  async purgeTestData(
+    mode: 'test_transactions' | 'audit_logs_only'
+  ): Promise<CommitePurgeResult> {
+    const { data, error } = await supabase.rpc('rpc_purge_test_data', {
+      p_mode: mode,
+    });
+    if (error) throw error;
+    return data as CommitePurgeResult;
   },
 
   // ---------------------------------------------------------------------------

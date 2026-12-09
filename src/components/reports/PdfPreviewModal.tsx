@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FileDown, FileText, Info, Loader2, Printer } from 'lucide-react';
+import { FileText, Info, Loader2, Printer } from 'lucide-react';
 import { ResponsiveModal } from '@/components/common/ResponsiveModal';
 import { printHtmlViaHiddenIframe } from '@/services/reportPdfService';
 import { toast } from '@/stores/useToastStore';
@@ -10,9 +10,6 @@ export interface PdfPreviewModalProps {
   title?: string;
   subtitle?: string;
   html: string;
-  onGasExport?: () => Promise<void>;
-  gasExportLabel?: string;
-  gasExportLoading?: boolean;
 }
 
 export function PdfPreviewModal({
@@ -21,9 +18,6 @@ export function PdfPreviewModal({
   title = 'ตัวอย่างรายงาน PDF (A4)',
   subtitle,
   html,
-  onGasExport,
-  gasExportLabel = 'สร้างผ่าน Google Docs Template',
-  gasExportLoading = false,
 }: PdfPreviewModalProps) {
   const [printing, setPrinting] = useState(false);
 
@@ -65,24 +59,8 @@ export function PdfPreviewModal({
               ) : (
                 <Printer className="w-4 h-4" />
               )}
-              <span>พิมพ์ / บันทึก PDF (A4)</span>
+              <span>พิมพ์ / บันทึกเป็น PDF (A4)</span>
             </button>
-
-            {onGasExport && (
-              <button
-                type="button"
-                onClick={onGasExport}
-                disabled={gasExportLoading || printing}
-                className="bma-btn-outline"
-              >
-                {gasExportLoading ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <FileDown className="w-4 h-4" />
-                )}
-                <span>{gasExportLabel}</span>
-              </button>
-            )}
           </div>
 
           <button type="button" onClick={onClose} className="bma-btn-outline">
@@ -102,7 +80,7 @@ export function PdfPreviewModal({
         <Info className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--brand-1)' }} />
         <p className="leading-relaxed">
           จัดหน้าเอกสารขนาด <strong className="text-[var(--text)]">A4 แนวตั้ง</strong> พร้อมใช้งานทันที —
-          กดปุ่ม <strong className="text-[var(--text)]">&ldquo;พิมพ์ / บันทึก PDF (A4)&rdquo;</strong> แล้วเลือก{' '}
+          กดปุ่ม <strong className="text-[var(--text)]">&ldquo;พิมพ์ / บันทึกเป็น PDF (A4)&rdquo;</strong> แล้วเลือก{' '}
           <strong className="text-[var(--text)]">Save as PDF</strong> เพื่อบันทึกไฟล์ลงเครื่องโดยไม่สร้างไฟล์ตกค้างบนคลาวด์
         </p>
       </div>

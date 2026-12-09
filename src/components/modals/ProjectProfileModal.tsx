@@ -247,6 +247,14 @@ export function ProjectProfileModal({
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/25 text-white">
                 {project.nature || '-'}
               </span>
+              {project.allow_same_tor_inspect && (
+                <span
+                  className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100/95 text-emerald-900"
+                  title="วงเงินไม่เกิน 100,000 บาท (อนุญาตให้กรรมการร่างขอบเขตฯ/ราคากลาง และตรวจรับพัสดุ เป็นคนเดียวกันได้)"
+                >
+                  ≤ 100,000 บ.
+                </span>
+              )}
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/25 text-white ml-auto">
                 อนุมัติ {formatThaiDateShort(project.proj_date)}
               </span>

@@ -17,9 +17,6 @@ import { isCommiteAdminOrAbove, useAuthStore } from '@/stores/useAuthStore';
 const DashboardPage = lazy(() =>
   import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
 );
-const RankingPage = lazy(() =>
-  import('@/pages/RankingPage').then((m) => ({ default: m.RankingPage }))
-);
 const PersonnelDirectoryPage = lazy(() =>
   import('@/pages/PersonnelDirectoryPage').then((m) => ({ default: m.PersonnelDirectoryPage }))
 );
@@ -56,6 +53,9 @@ const ReportLayoutSetupPage = lazy(() =>
 );
 const GeneralSettingsPage = lazy(() =>
   import('@/pages/GeneralSettingsPage').then((m) => ({ default: m.GeneralSettingsPage }))
+);
+const DatabaseManagementPage = lazy(() =>
+  import('@/pages/DatabaseManagementPage').then((m) => ({ default: m.DatabaseManagementPage }))
 );
 const AuditLogsPage = lazy(() =>
   import('@/pages/AuditLogsPage').then((m) => ({ default: m.AuditLogsPage }))
@@ -128,13 +128,14 @@ export function App() {
                 }
               />
               <Route
-                path="/ranking"
+                path="/personnel"
                 element={
                   <PageSuspense>
-                    <RankingPage />
+                    <PersonnelDirectoryPage />
                   </PageSuspense>
                 }
               />
+              <Route path="/ranking" element={<Navigate to="/personnel" replace />} />
               <Route
                 path="/projects"
                 element={
@@ -145,16 +146,6 @@ export function App() {
               />
 
               {/* Admin & SuperAdmin routes */}
-              <Route
-                path="/personnel"
-                element={
-                  <PortalOnlyGuard requireAdmin>
-                    <PageSuspense>
-                      <PersonnelDirectoryPage />
-                    </PageSuspense>
-                  </PortalOnlyGuard>
-                }
-              />
               <Route
                 path="/reports/overview"
                 element={
@@ -231,6 +222,16 @@ export function App() {
                   <PortalOnlyGuard requireSuperAdmin>
                     <PageSuspense>
                       <GeneralSettingsPage />
+                    </PageSuspense>
+                  </PortalOnlyGuard>
+                }
+              />
+              <Route
+                path="/settings/database"
+                element={
+                  <PortalOnlyGuard requireSuperAdmin>
+                    <PageSuspense>
+                      <DatabaseManagementPage />
                     </PageSuspense>
                   </PortalOnlyGuard>
                 }

@@ -3,8 +3,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   BadgeInfo,
   CheckCircle2,
-  ExternalLink,
-  FileText,
   FolderCog,
   ListOrdered,
   Lock,
@@ -98,10 +96,6 @@ export function GeneralSettingsPage() {
   const [logoProbe, setLogoProbe] = useState<LogoProbe | null>(null);
   const [checkingBma, setCheckingBma] = useState(false);
 
-  // Report template fields
-  const [docTplOverview, setDocTplOverview] = useState('');
-  const [docTplPerson, setDocTplPerson] = useState('');
-
   // Drive Bridge fields
   const [gasBridgeUrl, setGasBridgeUrl] = useState('');
   const [folderOrder, setFolderOrder] = useState('');
@@ -119,8 +113,6 @@ export function GeneralSettingsPage() {
     setSystemName(settings.systemName ?? 'ระบบบริหารจัดการรายชื่อคณะกรรมการ');
     setSystemDesc(settings.systemDesc ?? '');
     setLogoBma(settings.logoBma ?? '');
-    setDocTplOverview(settings.docTplOverview ?? '');
-    setDocTplPerson(settings.docTplPerson ?? '');
     setGasBridgeUrl(settings.gasBridgeUrl ?? '');
     setFolderOrder(settings.folderOrder ?? '');
     setFolderImage(settings.folderImage ?? '');
@@ -164,34 +156,6 @@ export function GeneralSettingsPage() {
       toast.success('บันทึกข้อมูลชื่อระบบเรียบร้อยแล้ว');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'ไม่สามารถบันทึกข้อมูลระบบได้');
-    } finally {
-      hideBlockingLoader();
-      setSavingSection(null);
-    }
-  };
-
-  const handleSaveTemplates = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSavingSection('templates');
-    showBlockingLoader('กำลังบันทึก Google Doc Template...');
-    try {
-      const ovId = docTplOverview.trim()
-        ? extractGoogleDriveId(docTplOverview.trim()) || docTplOverview.trim()
-        : '';
-      const psId = docTplPerson.trim()
-        ? extractGoogleDriveId(docTplPerson.trim()) || docTplPerson.trim()
-        : '';
-
-      await commiteService.saveSettings({
-        docTplOverview: ovId,
-        docTplPerson: psId,
-      });
-      setDocTplOverview(ovId);
-      setDocTplPerson(psId);
-      await invalidateSettingsCaches();
-      toast.success('บันทึก Google Doc Template เรียบร้อยแล้ว');
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'ไม่สามารถบันทึก Template ได้');
     } finally {
       hideBlockingLoader();
       setSavingSection(null);
@@ -369,7 +333,7 @@ export function GeneralSettingsPage() {
     <div className="space-y-4">
       <SectionBar
         title="ตั้งค่าทั่วไป"
-        subtitle="ชื่อระบบ · Google Doc Template · Google Drive Bridge · บำรุงรักษา และปลดล็อกเงื่อนไข"
+        subtitle="ชื่อระบบ · Google Drive Bridge · บำรุงรักษา และปลดล็อกเงื่อนไข"
         icon={ServerCog}
         right={
           <button
@@ -553,92 +517,7 @@ export function GeneralSettingsPage() {
         </div>
       </form>
 
-      {/* 3. Report Templates */}
-      <form onSubmit={handleSaveTemplates} className="bma-card overflow-hidden">
-        <div
-          className="px-5 py-3.5 flex items-center gap-2 text-white"
-          style={{ background: 'linear-gradient(120deg, #B45309, #F59E0B)' }}
-        >
-          <FileText className="w-4 h-4" />
-          <span className="font-bold text-sm">Google Doc Template สำหรับรายงาน</span>
-        </div>
-        <div className="p-5 space-y-4">
-          <div>
-            <label htmlFor="tplOverviewInput" className="bma-label">
-              Template รายงานภาพรวม (docTplOverview)
-            </label>
-            <div className="flex flex-wrap gap-2">
-              <input
-                id="tplOverviewInput"
-                type="text"
-                className="bma-input flex-1 min-w-[220px]"
-                value={docTplOverview}
-                onChange={(e) => setDocTplOverview(e.target.value)}
-                placeholder="วางลิงก์ Google Doc หรือ Document ID"
-              />
-              {docTplOverview.trim() && (
-                <a
-                  href={`https://docs.google.com/document/d/${encodeURIComponent(extractGoogleDriveId(docTplOverview) || docTplOverview.trim())}/edit`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bma-btn-outline shrink-0"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                  เปิดเอกสาร
-                </a>
-              )}
-            </div>
-            <p className="text-[11px] text-[var(--muted)] mt-1">
-              Tag แนะนำ: <code>{'{{ตาราง}}'}</code> <code>{'{{ชื่อหน่วยงาน}}'}</code>{' '}
-              <code>{'{{ชื่อสังกัด}}'}</code> <code>{'{{ปีงบประมาณ}}'}</code>
-            </p>
-          </div>
-
-          <div>
-            <label htmlFor="tplPersonInput" className="bma-label">
-              Template รายงานรายบุคคล (docTplPerson)
-            </label>
-            <div className="flex flex-wrap gap-2">
-              <input
-                id="tplPersonInput"
-                type="text"
-                className="bma-input flex-1 min-w-[220px]"
-                value={docTplPerson}
-                onChange={(e) => setDocTplPerson(e.target.value)}
-                placeholder="วางลิงก์ Google Doc หรือ Document ID"
-              />
-              {docTplPerson.trim() && (
-                <a
-                  href={`https://docs.google.com/document/d/${encodeURIComponent(extractGoogleDriveId(docTplPerson) || docTplPerson.trim())}/edit`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bma-btn-outline shrink-0"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                  เปิดเอกสาร
-                </a>
-              )}
-            </div>
-            <p className="text-[11px] text-[var(--muted)] mt-1">
-              Tag แนะนำ: <code>{'{{ตาราง}}'}</code> <code>{'{{ชื่อ-นามสกุล}}'}</code>{' '}
-              <code>{'{{ตำแหน่ง}}'}</code> <code>{'{{สังกัด}}'}</code> <code>{'{{คะแนนรวม}}'}</code>
-            </p>
-          </div>
-
-          <div className="pt-2 flex justify-end border-t border-[var(--border)]">
-            <button
-              type="submit"
-              disabled={savingSection === 'templates'}
-              className="bma-btn-primary"
-            >
-              <Save className="w-4 h-4" />
-              {savingSection === 'templates' ? 'กำลังบันทึก...' : 'บันทึก Template'}
-            </button>
-          </div>
-        </div>
-      </form>
-
-      {/* 4. Drive Bridge & Folders */}
+      {/* 3. Drive Bridge & Folders */}
       <form onSubmit={handleSaveDriveBridge} className="bma-card overflow-hidden">
         <div
           className="px-5 py-3.5 flex items-center gap-2 text-white"

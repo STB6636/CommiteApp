@@ -21,7 +21,7 @@ import { PersonSearchModal } from '@/components/reports/PersonSearchModal';
 import { useOptionalTheme } from '@/contexts/ThemeContext';
 import { QUERY_KEYS } from '@/lib/queryClient';
 import { commiteService } from '@/services/commiteService';
-import { driveBridgeService, isValidGasExecUrl } from '@/services/driveBridgeService';
+import { driveBridgeService } from '@/services/driveBridgeService';
 import {
   personnelScoreService,
   type PersonAppointmentItem,
@@ -31,7 +31,6 @@ import { portalDirectoryService } from '@/services/portalDirectoryService';
 import {
   DEFAULT_PERSON_COLS,
   buildPersonReportHtml,
-  exportViaGasTemplate,
   parseReportCols,
 } from '@/services/reportPdfService';
 import {
@@ -93,7 +92,6 @@ export function PersonReportPage() {
   const [sortDir, setSortDir] = useState<'desc' | 'asc'>('desc');
   const [pdfOpen, setPdfOpen] = useState(false);
   const [pdfHtml, setPdfHtml] = useState('');
-  const [gasExporting, setGasExporting] = useState(false);
 
   const autoOpenedRef = useRef(false);
 
@@ -333,10 +331,6 @@ export function PersonReportPage() {
     [isDark]
   );
 
-  const hasGasTemplate = Boolean(
-    isValidGasExecUrl(settings.gasBridgeUrl) && String(settings.docTplPerson || '').trim()
-  );
-
   const handleOpenPdf = () => {
     if (!selectedPerson) {
       toast.warning('กรุณาเลือกบุคลากรก่อนพิมพ์รายงาน PDF');
@@ -358,36 +352,6 @@ export function PersonReportPage() {
     });
     setPdfHtml(html);
     setPdfOpen(true);
-  };
-
-  const handleGasExport = async () => {
-    if (!hasGasTemplate || !selectedPerson) return;
-    setGasExporting(true);
-    try {
-      const res = await exportViaGasTemplate({
-        gasBridgeUrl: settings.gasBridgeUrl,
-        templateIdOrUrl: settings.docTplPerson,
-        kind: 'person',
-        payload: {
-          personId: selectedPerson.id,
-          fy: selectedFY,
-        },
-      });
-      if (res.url) {
-        window.open(res.url, '_blank', 'noopener,noreferrer');
-        toast.success('สร้างรายงาน PDF ผ่าน Google Docs Template สำเร็จ');
-      } else if (res.data) {
-        const link = document.createElement('a');
-        link.href = `data:${res.mime};base64,${res.data}`;
-        link.download = res.name;
-        link.click();
-        toast.success('ดาวน์โหลดรายงาน PDF สำเร็จ');
-      }
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'สร้างรายงานผ่าน Google Docs ไม่สำเร็จ');
-    } finally {
-      setGasExporting(false);
-    }
   };
 
   if (scoresLoading) {
@@ -659,8 +623,6 @@ export function PersonReportPage() {
         title="ตัวอย่างรายงานรายบุคคล (PDF A4)"
         subtitle={selectedPerson ? `${fullName} · ${fyLabel(selectedFY)}` : undefined}
         html={pdfHtml}
-        onGasExport={hasGasTemplate ? handleGasExport : undefined}
-        gasExportLoading={gasExporting}
       />
     </div>
   );

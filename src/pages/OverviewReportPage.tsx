@@ -20,7 +20,6 @@ import { PdfPreviewModal } from '@/components/reports/PdfPreviewModal';
 import { useOptionalTheme } from '@/contexts/ThemeContext';
 import { QUERY_KEYS } from '@/lib/queryClient';
 import { commiteService } from '@/services/commiteService';
-import { isValidGasExecUrl } from '@/services/driveBridgeService';
 import {
   personnelScoreService,
   type ScoredPersonnelRow,
@@ -29,7 +28,6 @@ import { portalDirectoryService } from '@/services/portalDirectoryService';
 import {
   DEFAULT_OVERVIEW_COLS,
   buildOverviewReportHtml,
-  exportViaGasTemplate,
   parseReportCols,
   type OverviewReportGroup,
 } from '@/services/reportPdfService';
@@ -39,7 +37,6 @@ import {
   resolveEffectiveCommiteAdminScope,
   useAuthStore,
 } from '@/stores/useAuthStore';
-import { toast } from '@/stores/useToastStore';
 import { useUiStore } from '@/stores/useUiStore';
 import { isOutStatus } from '@/utils/committeeRules';
 import { fyLabel } from '@/utils/fiscalYear';
@@ -123,7 +120,6 @@ export function OverviewReportPage() {
   const [depth, setDepth] = useState<OverviewDepth>(() => readStoredDepth());
   const [pdfOpen, setPdfOpen] = useState(false);
   const [pdfHtml, setPdfHtml] = useState('');
-  const [gasExporting, setGasExporting] = useState(false);
 
   const handleDepthChange = (next: OverviewDepth) => {
     setDepth(next);
@@ -441,10 +437,6 @@ export function OverviewReportPage() {
     return parts.join(' / ');
   }, [appliedFilter]);
 
-  const hasGasTemplate = Boolean(
-    isValidGasExecUrl(settings.gasBridgeUrl) && String(settings.docTplOverview || '').trim()
-  );
-
   const handleOpenPdf = () => {
     const cols = parseReportCols(settings.rptColsOverview, DEFAULT_OVERVIEW_COLS);
     const html = buildOverviewReportHtml({
@@ -460,40 +452,6 @@ export function OverviewReportPage() {
     });
     setPdfHtml(html);
     setPdfOpen(true);
-  };
-
-  const handleGasExport = async () => {
-    if (!hasGasTemplate) return;
-    setGasExporting(true);
-    try {
-      const res = await exportViaGasTemplate({
-        gasBridgeUrl: settings.gasBridgeUrl,
-        templateIdOrUrl: settings.docTplOverview,
-        kind: 'overview',
-        payload: {
-          fy: selectedFY,
-          conditionText,
-          depth,
-          totalHeads,
-          totalJobs,
-          totalScore,
-        },
-      });
-      if (res.url) {
-        window.open(res.url, '_blank', 'noopener,noreferrer');
-        toast.success('สร้างรายงาน PDF ผ่าน Google Docs Template สำเร็จ');
-      } else if (res.data) {
-        const link = document.createElement('a');
-        link.href = `data:${res.mime};base64,${res.data}`;
-        link.download = res.name;
-        link.click();
-        toast.success('ดาวน์โหลดรายงาน PDF สำเร็จ');
-      }
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'สร้างรายงานผ่าน Google Docs ไม่สำเร็จ');
-    } finally {
-      setGasExporting(false);
-    }
   };
 
   // Block User role
@@ -982,8 +940,6 @@ export function OverviewReportPage() {
         title="ตัวอย่างรายงานภาพรวม (PDF A4)"
         subtitle={`${fyLabel(selectedFY)} · ${totalHeads.toLocaleString('th-TH')} คน`}
         html={pdfHtml}
-        onGasExport={hasGasTemplate ? handleGasExport : undefined}
-        gasExportLoading={gasExporting}
       />
     </div>
   );

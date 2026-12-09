@@ -212,8 +212,8 @@ export function ReportLayoutSetupPage() {
   const tabLabel = activeTab === 'overview' ? 'รายงานภาพรวม' : 'รายงานรายบุคคล';
   const tagHint =
     activeTab === 'overview'
-      ? '{{ตาราง}} ในเทมเพลตรายงานภาพรวม'
-      : '{{ตาราง}} ในเทมเพลตรายงานรายบุคคล';
+      ? 'เอกสารรายงานภาพรวม (A4)'
+      : 'เอกสารรายงานรายบุคคล (A4)';
 
   return (
     <div className="space-y-4">

@@ -11,7 +11,6 @@ import {
   History,
   IdCard,
   LayoutDashboard,
-  ListOrdered,
   LockOpen,
   LogOut,
   Menu,
@@ -149,6 +148,15 @@ const SETTINGS_CHILDREN: CommiteNavLeaf[] = [
     icon: ServerCog,
     group: 'จัดการระบบ',
   },
+  {
+    id: 'set_database',
+    to: '/settings/database',
+    label: 'จัดการฐานข้อมูล',
+    shortLabel: 'ฐานข้อมูล',
+    subtitle: 'ตรวจสอบสุขภาพฐานข้อมูลและล้างข้อมูลทดสอบ',
+    icon: Database,
+    group: 'จัดการระบบ',
+  },
 ];
 
 export function buildCommiteMenuEntries(role: 'User' | 'Admin' | 'SuperAdmin'): CommiteNavEntry[] {
@@ -182,12 +190,12 @@ export function buildCommiteMenuEntries(role: 'User' | 'Admin' | 'SuperAdmin'): 
         group: 'ข้อมูลหน่วยงาน',
       },
       {
-        id: 'ranking',
-        to: '/ranking',
+        id: 'personnel',
+        to: '/personnel',
         label: 'รายชื่อบุคลากร',
-        shortLabel: 'จัดอันดับ',
-        subtitle: 'เรียงตามคะแนนน้อย → มาก',
-        icon: ListOrdered,
+        shortLabel: 'บุคลากร',
+        subtitle: 'เรียงคะแนนน้อย → มาก / ทะเบียนบุคลากร',
+        icon: Users,
         group: 'ข้อมูลหน่วยงาน',
       },
       {
@@ -213,12 +221,12 @@ export function buildCommiteMenuEntries(role: 'User' | 'Admin' | 'SuperAdmin'): 
       group: 'ภาพรวม',
     },
     {
-      id: 'ranking',
-      to: '/ranking',
+      id: 'personnel',
+      to: '/personnel',
       label: 'รายชื่อบุคลากร',
-      shortLabel: 'จัดอันดับ',
-      subtitle: 'เรียงตามคะแนนน้อย → มาก',
-      icon: ListOrdered,
+      shortLabel: 'บุคลากร',
+      subtitle: 'เรียงคะแนนน้อย → มาก / ทะเบียนบุคลากร',
+      icon: Users,
       group: 'ภาพรวม',
     },
     {
@@ -228,15 +236,6 @@ export function buildCommiteMenuEntries(role: 'User' | 'Admin' | 'SuperAdmin'): 
       shortLabel: 'โครงการ',
       subtitle: 'แต่งตั้งคณะกรรมการ',
       icon: FolderKanban,
-      group: 'งานคณะกรรมการ',
-    },
-    {
-      id: 'personnel',
-      to: '/personnel',
-      label: 'ข้อมูลบุคลากร',
-      shortLabel: 'บุคลากร',
-      subtitle: 'ทะเบียนบุคลากร',
-      icon: Users,
       group: 'งานคณะกรรมการ',
     },
     {

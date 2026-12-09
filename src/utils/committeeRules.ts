@@ -24,6 +24,51 @@ export function isOutStatus(status?: string | null): boolean {
   return OUT_STATUS_SET.has(normalized);
 }
 
+/**
+ * Returns true if the committee type is a TOR / Reference Price (ร่างขอบเขตฯ / ราคากลาง) committee.
+ */
+export function isTorOrPriceCommittee(
+  ctype?: string | null,
+  ctypeOther?: string | null
+): boolean {
+  const resolved = resolveCommitteeLabel(ctype, ctypeOther);
+  const normalized = (resolved === '-' ? '' : resolved).trim().toLowerCase();
+  if (!normalized) return false;
+  return (
+    normalized.includes('ร่างขอบเขต') ||
+    normalized.includes('ราคากลาง') ||
+    normalized.includes('tor')
+  );
+}
+
+/**
+ * Returns true if the committee type is an Inspection / Acceptance (ตรวจรับ) committee.
+ */
+export function isInspectionCommittee(
+  ctype?: string | null,
+  ctypeOther?: string | null
+): boolean {
+  const resolved = resolveCommitteeLabel(ctype, ctypeOther);
+  const normalized = (resolved === '-' ? '' : resolved).trim();
+  if (!normalized) return false;
+  return normalized.includes('ตรวจรับ');
+}
+
+/**
+ * Returns true iff one committee is TOR/ราคากลาง and the other is ตรวจรับ.
+ */
+export function isAllowedTorInspectPair(
+  comA: { ctype?: string | null; ctype_other?: string | null },
+  comB: { ctype?: string | null; ctype_other?: string | null }
+): boolean {
+  return (
+    (isTorOrPriceCommittee(comA.ctype, comA.ctype_other) &&
+      isInspectionCommittee(comB.ctype, comB.ctype_other)) ||
+    (isInspectionCommittee(comA.ctype, comA.ctype_other) &&
+      isTorOrPriceCommittee(comB.ctype, comB.ctype_other))
+  );
+}
+
 export interface LastServeInfo {
   lastSeq: number;
   lastCtype: string;
@@ -185,6 +230,7 @@ export interface ValidateProjectRulesInput {
   members: ReadonlyArray<CommiteMember>;
   personnelById?: PersonnelNameLookup;
   unlockAll?: boolean;
+  allowSameTorInspect?: boolean;
   force?: boolean;
 }
 
@@ -214,6 +260,7 @@ export function validateProjectRules(
     members,
     personnelById,
     unlockAll = false,
+    allowSameTorInspect = false,
     force = false,
   } = input;
 
@@ -264,7 +311,12 @@ export function validateProjectRules(
   });
 
   // Rule 2: 1 person = 1 committee per project
-  const personGroupsMap = new Map<string, string[]>();
+  // Exception (≤ 100,000 THB): when allowSameTorInspect === true, allow 1 person to serve
+  // in exactly 2 committees if one is TOR/ราคากลาง and the other is ตรวจรับพัสดุ.
+  const personEntriesMap = new Map<
+    string,
+    Array<{ groupLabel: string; ctype: string; unlock: boolean }>
+  >();
   const duplicatePersonMap: Record<string, string[]> = {};
 
   for (const com of committees) {
@@ -272,20 +324,42 @@ export function validateProjectRules(
       new Set((com.members ?? []).map((id) => String(id).trim()).filter(Boolean))
     );
     const groupLabel = com.group_key || '?';
+    const resolvedCtype = resolveCommitteeLabel(com.ctype, com.ctype_other);
 
     for (const pid of uniqueMembers) {
-      const prevGroups = personGroupsMap.get(pid);
-      if (prevGroups) {
-        prevGroups.push(groupLabel);
-        duplicatePersonMap[pid] = [...prevGroups];
-        const name = resolvePersonDisplayName(pid, personnelById);
-        pushSoftRuleViolation(
-          com.unlock,
-          `${name} ถูกแต่งตั้งมากกว่า 1 คณะฯ ในโครงการเดียวกัน`
-        );
+      const list = personEntriesMap.get(pid);
+      const entry = { groupLabel, ctype: resolvedCtype, unlock: Boolean(com.unlock) };
+      if (list) {
+        list.push(entry);
       } else {
-        personGroupsMap.set(pid, [groupLabel]);
+        personEntriesMap.set(pid, [entry]);
       }
+    }
+  }
+
+  for (const [pid, entries] of personEntriesMap.entries()) {
+    if (entries.length <= 1) continue;
+
+    const isAllowedPair =
+      allowSameTorInspect &&
+      entries.length === 2 &&
+      isAllowedTorInspectPair({ ctype: entries[0].ctype }, { ctype: entries[1].ctype });
+
+    const name = resolvePersonDisplayName(pid, personnelById);
+
+    if (isAllowedPair) {
+      warns.push(
+        `[ข้อยกเว้น ≤ 100,000 บ.] ${name} เป็นกรรมการทั้งร่างขอบเขตฯ/ราคากลาง และตรวจรับพัสดุในโครงการเดียวกัน`
+      );
+      continue;
+    }
+
+    duplicatePersonMap[pid] = entries.map((e) => e.groupLabel);
+    for (const extra of entries.slice(1)) {
+      pushSoftRuleViolation(
+        extra.unlock,
+        `${name} ถูกแต่งตั้งมากกว่า 1 คณะฯ ในโครงการเดียวกัน`
+      );
     }
   }
 

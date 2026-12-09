@@ -240,14 +240,13 @@ describe('Phase 2: Pure Utils, Stores & Navigation Tree', () => {
   describe('CommiteShell role-based menu tree', () => {
     it('builds exact User, Admin, and SuperAdmin menus matching JsLayout.html', () => {
       const userIds = buildCommiteMenuEntries('User').map((e) => e.id);
-      expect(userIds).toEqual(['my_profile', 'my_report', 'dashboard', 'ranking', 'projects']);
+      expect(userIds).toEqual(['my_profile', 'my_report', 'dashboard', 'personnel', 'projects']);
 
       const adminIds = buildCommiteMenuEntries('Admin').map((e) => e.id);
       expect(adminIds).toEqual([
         'dashboard',
-        'ranking',
-        'projects',
         'personnel',
+        'projects',
         'rpt_overview',
         'rpt_person',
       ]);
@@ -255,9 +254,8 @@ describe('Phase 2: Pure Utils, Stores & Navigation Tree', () => {
       const superEntries = buildCommiteMenuEntries('SuperAdmin');
       expect(superEntries.map((e) => e.id)).toEqual([
         'dashboard',
-        'ranking',
-        'projects',
         'personnel',
+        'projects',
         'rpt_overview',
         'rpt_person',
         'set',
@@ -273,6 +271,7 @@ describe('Phase 2: Pure Utils, Stores & Navigation Tree', () => {
           'set_project',
           'set_report',
           'set_system',
+          'set_database',
         ]);
       }
     });

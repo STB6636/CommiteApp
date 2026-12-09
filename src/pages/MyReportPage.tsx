@@ -19,7 +19,7 @@ import { PdfPreviewModal } from '@/components/reports/PdfPreviewModal';
 import { useOptionalTheme } from '@/contexts/ThemeContext';
 import { QUERY_KEYS } from '@/lib/queryClient';
 import { commiteService } from '@/services/commiteService';
-import { driveBridgeService, isValidGasExecUrl } from '@/services/driveBridgeService';
+import { driveBridgeService } from '@/services/driveBridgeService';
 import {
   personnelScoreService,
   type PersonAppointmentItem,
@@ -27,7 +27,6 @@ import {
 import {
   DEFAULT_PERSON_COLS,
   buildPersonReportHtml,
-  exportViaGasTemplate,
   parseReportCols,
 } from '@/services/reportPdfService';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -74,7 +73,6 @@ export function MyReportPage() {
   const [sortDir, setSortDir] = useState<'desc' | 'asc'>('desc');
   const [pdfOpen, setPdfOpen] = useState(false);
   const [pdfHtml, setPdfHtml] = useState('');
-  const [gasExporting, setGasExporting] = useState(false);
 
   const {
     data: scoreResult,
@@ -268,10 +266,6 @@ export function MyReportPage() {
     [isDark]
   );
 
-  const hasGasTemplate = Boolean(
-    isValidGasExecUrl(settings.gasBridgeUrl) && String(settings.docTplPerson || '').trim()
-  );
-
   const handleOpenPdf = () => {
     if (!person) {
       toast.warning('ไม่พบข้อมูลบุคลากรของท่าน');
@@ -292,36 +286,6 @@ export function MyReportPage() {
     });
     setPdfHtml(html);
     setPdfOpen(true);
-  };
-
-  const handleGasExport = async () => {
-    if (!hasGasTemplate || !person) return;
-    setGasExporting(true);
-    try {
-      const res = await exportViaGasTemplate({
-        gasBridgeUrl: settings.gasBridgeUrl,
-        templateIdOrUrl: settings.docTplPerson,
-        kind: 'person',
-        payload: {
-          personId: person.id,
-          fy: selectedFY,
-        },
-      });
-      if (res.url) {
-        window.open(res.url, '_blank', 'noopener,noreferrer');
-        toast.success('สร้างรายงาน PDF ผ่าน Google Docs Template สำเร็จ');
-      } else if (res.data) {
-        const link = document.createElement('a');
-        link.href = `data:${res.mime};base64,${res.data}`;
-        link.download = res.name;
-        link.click();
-        toast.success('ดาวน์โหลดรายงาน PDF สำเร็จ');
-      }
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'สร้างรายงานผ่าน Google Docs ไม่สำเร็จ');
-    } finally {
-      setGasExporting(false);
-    }
   };
 
   if (!myPersonId) {
@@ -571,8 +535,6 @@ export function MyReportPage() {
         title="ตัวอย่างรายงานของฉัน (PDF A4)"
         subtitle={person ? `${fullName} · ${fyLabel(selectedFY)}` : undefined}
         html={pdfHtml}
-        onGasExport={hasGasTemplate ? handleGasExport : undefined}
-        gasExportLoading={gasExporting}
       />
     </div>
   );

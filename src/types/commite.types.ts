@@ -73,6 +73,7 @@ export interface CommiteProject {
   fy: number;
   tags: string[];
   status: string;
+  allow_same_tor_inspect?: boolean;
   created_by: string | null;
   created_by_name: string;
   created_at: string;
@@ -151,6 +152,7 @@ export interface SaveProjectPayload {
   proj_date: string;
   tags?: string[];
   status?: string;
+  allow_same_tor_inspect?: boolean;
   committees: SaveCommitteePayload[];
 }
 
@@ -178,4 +180,35 @@ export interface LogCronStatus {
   command: string | null;
   recent_runs: LogCronRunDetail[];
   checked_at: string;
+}
+
+export interface CommiteDbHealth {
+  counts: {
+    projects: number;
+    committees: number;
+    committee_members: number;
+    committee_types: number;
+    project_tags: number;
+    app_settings: number;
+    user_preferences: number;
+    audit_logs: number;
+  };
+  integrity: {
+    orphan_projects: number;
+    empty_committees: number;
+    total_fys: number;
+    missing_fy_seq: number;
+  };
+  checked_at: string;
+}
+
+export interface CommitePurgeResult {
+  ok: boolean;
+  mode: 'test_transactions' | 'audit_logs_only';
+  deleted: {
+    projects?: number;
+    committees?: number;
+    committee_members?: number;
+    audit_logs: number;
+  };
 }
