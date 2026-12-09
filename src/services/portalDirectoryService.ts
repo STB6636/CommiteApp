@@ -199,29 +199,35 @@ export const portalDirectoryService = {
    * via `GET /portal-api/org-units` with direct `public.org_units` fallback.
    */
   async listOrgUnits(): Promise<PortalOrgUnitRow[]> {
-    try {
-      return await withPortalAuthRetry(async (token) => {
-        const client = createPortalClient(token);
-        const res = (await client.getOrgUnits()) as RawOrgUnitsApiResponse;
-        return normalizePortalOrgUnits(res);
-      }, []);
-    } catch (err) {
-      if (err instanceof PortalApiError && err.status === 401) throw err;
-      const [{ data: levels }, { data: units, error }] = await Promise.all([
-        supabase.schema('public').from('org_unit_levels').select('id, level_no, code, name_th'),
-        supabase
-          .schema('public')
-          .from('org_units')
-          .select('id, level_id, parent_id, code, name_th, short_name, sort_order, is_active')
-          .eq('is_active', true)
-          .order('sort_order', { ascending: true }),
-      ]);
-      if (error) throw error;
-      return normalizePortalOrgUnits({
-        levels: (levels ?? []) as PortalOrgUnitLevelRow[],
-        data: (units ?? []) as RawPortalOrgUnit[],
-      });
+    // Direct PostgREST query to public.org_units first (avoids Edge Function cold-start & double-hop)
+    if (isSupabaseConfigured) {
+      try {
+        const [{ data: levels, error: levelsErr }, { data: units, error: unitsErr }] =
+          await Promise.all([
+            supabase.schema('public').from('org_unit_levels').select('id, level_no, code, name_th'),
+            supabase
+              .schema('public')
+              .from('org_units')
+              .select('id, level_id, parent_id, code, name_th, short_name, sort_order, is_active')
+              .eq('is_active', true)
+              .order('sort_order', { ascending: true }),
+          ]);
+        if (!levelsErr && !unitsErr && Array.isArray(units) && units.length > 0) {
+          return normalizePortalOrgUnits({
+            levels: (levels ?? []) as PortalOrgUnitLevelRow[],
+            data: units as RawPortalOrgUnit[],
+          });
+        }
+      } catch {
+        // Fall back to Portal API below
+      }
     }
+
+    return await withPortalAuthRetry(async (token) => {
+      const client = createPortalClient(token);
+      const res = (await client.getOrgUnits()) as RawOrgUnitsApiResponse;
+      return normalizePortalOrgUnits(res);
+    }, []);
   },
 
   /**
@@ -259,17 +265,26 @@ export const portalDirectoryService = {
    * applies `enabledEmploymentTypes` from `commiteapp.app_settings`.
    */
   async getPersonnelPool(options?: { includeAll?: boolean }): Promise<CommitePersonnelPoolRow[]> {
-    let pool: CommitePersonnelPoolRow[] | null = null;
-    try {
-      const { data, error } = await supabase.rpc('rpc_get_personnel_pool');
-      if (error) throw error;
-      if (Array.isArray(data)) {
-        pool = data as CommitePersonnelPoolRow[];
+    const fetchRpcPool = async (): Promise<CommitePersonnelPoolRow[] | null> => {
+      try {
+        const { data, error } = await supabase.rpc('rpc_get_personnel_pool');
+        if (error) throw error;
+        if (Array.isArray(data)) {
+          return data as CommitePersonnelPoolRow[];
+        }
+      } catch {
+        // Fallback to Portal SSO / public directory query
       }
-    } catch {
-      // Fallback to Portal SSO / public directory query
-    }
+      return null;
+    };
 
+    // Run RPC pool fetch and enabledEmploymentTypes fetch in parallel to eliminate sequential waterfall
+    const [rpcPool, enabledTypes] = await Promise.all([
+      fetchRpcPool(),
+      options?.includeAll ? Promise.resolve([] as string[]) : readEnabledEmploymentTypesSafe(),
+    ]);
+
+    let pool = rpcPool;
     if (!pool) {
       const rows = await this.listPersonnel();
       pool = rows.map((row) => ({
@@ -298,7 +313,6 @@ export const portalDirectoryService = {
       return pool;
     }
 
-    const enabledTypes = await readEnabledEmploymentTypesSafe();
     return filterPersonnelByEnabledTypes(pool, enabledTypes);
   },
 };
