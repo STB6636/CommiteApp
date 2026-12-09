@@ -31,6 +31,21 @@ export function nvDash(val: unknown): string {
 }
 
 /**
+ * Formats position + level matching Portal SSO `position_display`:
+ * concatenates without space when both are present (e.g. `เจ้าพนักงานเทศกิจปฏิบัติการ`),
+ * returns the single non-empty part if only one is present, or `'-'` if both are empty.
+ */
+export function formatPositionDisplay(
+  positionName?: string | null,
+  positionLevelName?: string | null
+): string {
+  const pos = nv(positionName);
+  const level = nv(positionLevelName);
+  if (pos && level) return `${pos}${level}`;
+  return pos || level || '-';
+}
+
+/**
  * Strips leading Thai sort prefix (e.g. `"ก ตรวจรับพัสดุ"` → `"ตรวจรับพัสดุ"`)
  * and prefixes `"คณะกรรมการ"` cleanly without double-prefixing.
  */
@@ -51,28 +66,28 @@ export function normalizeCommitteeDisplayName(
   return `คณะกรรมการ${stripped}`;
 }
 
-/** 8 curated pastel multi-tone gradient pairs (Light Mode) */
+/** 8 curated Olive & Sage Nature multi-tone gradient pairs (Light Mode) */
 export const GRAD_L: ReadonlyArray<readonly [string, string]> = [
-  ['#B86B4B', '#D99473'], // 0: Pastel Terracotta & Apricot (Primary)
-  ['#C88A55', '#E5B483'], // 1: Warm Peach-Gold
-  ['#4F8A8B', '#76B0B0'], // 2: Sage-Teal
-  ['#5A7DA8', '#84A4CC'], // 3: Dusty-Blue
-  ['#B56B7E', '#D895A6'], // 4: Dusty-Rose
-  ['#7E6EA8', '#A597CC'], // 5: Soft-Lavender
-  ['#5E8C6A', '#87B593'], // 6: Soft-Sage Green
-  ['#8C7365', '#B09789'], // 7: Warm Taupe
+  ['#455230', '#637545'], // 0: Deep Forest & Olive Moss (Primary)
+  ['#637545', '#7C8F5E'], // 1: Olive Moss & Sage Leaf
+  ['#3F6E65', '#5C9288'], // 2: Forest Teal
+  ['#4B657A', '#6D8AA1'], // 3: Slate Blue
+  ['#8C7A4B', '#B09D6B'], // 4: Warm Ochre
+  ['#5A6E58', '#7D947B'], // 5: Eucalyptus Sage
+  ['#6E5E7A', '#91809E'], // 6: Muted Plum
+  ['#6B6854', '#8F8C76'], // 7: Stone Olive
 ];
 
-/** 8 curated pastel multi-tone gradient pairs (Dark Mode) */
+/** 8 curated Olive & Sage Nature multi-tone gradient pairs (Dark Mode) */
 export const GRAD_D: ReadonlyArray<readonly [string, string]> = [
-  ['#8F5137', '#B86E4E'], // 0: Muted Terracotta
-  ['#9A693C', '#C48E5B'], // 1: Muted Peach-Gold
-  ['#376667', '#538D8E'], // 2: Muted Sage-Teal
-  ['#3F5C80', '#6081AA'], // 3: Muted Dusty-Blue
-  ['#8A4D5D', '#B26F80'], // 4: Muted Dusty-Rose
-  ['#5D4F82', '#8172AA'], // 5: Muted Soft-Lavender
-  ['#42694C', '#628F6E'], // 6: Muted Soft-Sage
-  ['#695448', '#8B7467'], // 7: Muted Warm Taupe
+  ['#344023', '#4E5E36'], // 0: Deep Forest Olive
+  ['#4A5934', '#637545'], // 1: Muted Olive Moss
+  ['#2D524B', '#45736A'], // 2: Muted Forest Teal
+  ['#364B5C', '#506B82'], // 3: Muted Slate Blue
+  ['#695B36', '#8A784B'], // 4: Muted Warm Ochre
+  ['#415240', '#5D735B'], // 5: Muted Eucalyptus Sage
+  ['#52455C', '#70607D'], // 6: Muted Plum
+  ['#4F4D3E', '#6E6B58'], // 7: Muted Stone Olive
 ];
 
 export interface CommitteeColorEntry {
@@ -84,10 +99,10 @@ export interface CommitteeColorEntry {
 
 /** 4 committee color palettes indexed by `seq % 4`: Green, Orange, Red, Blue */
 export const COM_PALETTE: ReadonlyArray<CommitteeColorEntry> = [
-  { k: 'green', name: 'เขียว', light: ['#4F8A8B', '#76B0B0'], dark: ['#376667', '#538D8E'] },
-  { k: 'orange', name: 'ส้ม', light: ['#B86B4B', '#D99473'], dark: ['#8F5137', '#B86E4E'] },
-  { k: 'red', name: 'แดง', light: ['#B56B7E', '#D895A6'], dark: ['#8A4D5D', '#B26F80'] },
-  { k: 'blue', name: 'น้ำเงิน', light: ['#5A7DA8', '#84A4CC'], dark: ['#3F5C80', '#6081AA'] },
+  { k: 'green', name: 'เขียว', light: ['#455230', '#637545'], dark: ['#344023', '#4E5E36'] },
+  { k: 'orange', name: 'ส้ม', light: ['#8C7A4B', '#B09D6B'], dark: ['#695B36', '#8A784B'] },
+  { k: 'red', name: 'แดง', light: ['#9E5B5B', '#BF7D7D'], dark: ['#754141', '#965A5A'] },
+  { k: 'blue', name: 'น้ำเงิน', light: ['#4B657A', '#6D8AA1'], dark: ['#364B5C', '#506B82'] },
 ];
 
 export function getComPalettePair(seq: number, isDark = false): readonly [string, string] {
@@ -114,9 +129,9 @@ export interface WorkColorMeta {
 }
 
 export const WORK_COLOR: Record<WorkTypeKey, WorkColorMeta> = {
-  การจัดซื้อ: { l: '#5A7DA8', d: '#84A4CC', i: 'shopping-cart' },
-  การจัดจ้าง: { l: '#B86B4B', d: '#E6A885', i: 'hammer' },
-  คำสั่ง: { l: '#7E6EA8', d: '#B5A6DB', i: 'scroll-text' },
+  การจัดซื้อ: { l: '#4B657A', d: '#7E9BB2', i: 'shopping-cart' },
+  การจัดจ้าง: { l: '#637545', d: '#9BA685', i: 'hammer' },
+  คำสั่ง: { l: '#8C7A4B', d: '#C4B17F', i: 'scroll-text' },
   อื่นๆ: { l: '#64748B', d: '#94A3B8', i: 'ellipsis' },
 };
 

@@ -311,8 +311,8 @@ export function validateProjectRules(
   });
 
   // Rule 2: 1 person = 1 committee per project
-  // Exception (≤ 100,000 THB): when allowSameTorInspect === true, allow 1 person to serve
-  // in exactly 2 committees if one is TOR/ราคากลาง and the other is ตรวจรับพัสดุ.
+  // Exception (Option ก): when allowSameTorInspect === true, allow 1 person to serve
+  // across any number of committees within the same project without Rule 2 error.
   const personEntriesMap = new Map<
     string,
     Array<{ groupLabel: string; ctype: string; unlock: boolean }>
@@ -340,16 +340,11 @@ export function validateProjectRules(
   for (const [pid, entries] of personEntriesMap.entries()) {
     if (entries.length <= 1) continue;
 
-    const isAllowedPair =
-      allowSameTorInspect &&
-      entries.length === 2 &&
-      isAllowedTorInspectPair({ ctype: entries[0].ctype }, { ctype: entries[1].ctype });
-
     const name = resolvePersonDisplayName(pid, personnelById);
 
-    if (isAllowedPair) {
+    if (allowSameTorInspect) {
       warns.push(
-        `[ข้อยกเว้น ≤ 100,000 บ.] ${name} เป็นกรรมการทั้งร่างขอบเขตฯ/ราคากลาง และตรวจรับพัสดุในโครงการเดียวกัน`
+        `[ปลดล็อกหลายคณะฯ] ${name} ได้รับแต่งตั้งใน ${entries.length} คณะกรรมการในโครงการเดียวกัน`
       );
       continue;
     }

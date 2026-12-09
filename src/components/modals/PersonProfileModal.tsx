@@ -26,6 +26,7 @@ import {
   GRAD_D,
   GRAD_L,
   formatFullName,
+  formatPositionDisplay,
   getComPalettePair,
   getWorkColorMeta,
   nv,
@@ -300,7 +301,7 @@ export function PersonProfileModal({
               <div className="min-w-0 flex-1">
                 <p className="text-xl font-extrabold break-words leading-snug">{fullName}</p>
                 <p className="text-xs text-white/90 mt-0.5">
-                  {nvJoin([person.position_name, person.position_level_name], ' ') || '-'}
+                  {formatPositionDisplay(person.position_name, person.position_level_name)}
                 </p>
                 <p className="text-[11px] text-white/80 mt-0.5 break-words">
                   {nvJoin(

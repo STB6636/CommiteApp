@@ -19,9 +19,9 @@ import {
   GRAD_D,
   GRAD_L,
   formatFullName,
+  formatPositionDisplay,
   normalizeCommitteeDisplayName,
   nv,
-  nvJoin,
 } from '@/utils/formatters';
 
 export interface MemberPickerModalProps {
@@ -250,7 +250,7 @@ export function MemberPickerModal({
     const isSelected = selectedSet.has(p.id);
     const { locked, dupGroup } = getConflictInfo(p);
     const fullName = formatFullName(p) || p.id;
-    const posText = nvJoin([p.position_name, p.position_level_name], ' ') || '-';
+    const posText = formatPositionDisplay(p.position_name, p.position_level_name);
     const unitText = nv(p.division_name) || nv(p.department_name) || nv(p.office_name) || '-';
 
     return (
@@ -271,7 +271,7 @@ export function MemberPickerModal({
           checked={isSelected}
           onChange={() => togglePerson(p.id)}
           className="w-4 h-4 shrink-0 rounded cursor-pointer"
-          style={{ accentColor: locked ? '#DC2626' : '#B86B4B' }}
+          style={{ accentColor: locked ? '#DC2626' : '#637545' }}
         />
 
         <div className="min-w-0 flex-1">
@@ -497,7 +497,7 @@ export function MemberPickerModal({
               checked={groupByOrg}
               onChange={(e) => setGroupByOrg(e.target.checked)}
               className="w-3.5 h-3.5 rounded cursor-pointer"
-              style={{ accentColor: '#B86B4B' }}
+              style={{ accentColor: '#637545' }}
             />
             <span>จัดกลุ่มตามสังกัด</span>
           </label>

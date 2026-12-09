@@ -39,20 +39,17 @@ import type {
   SaveProjectPayload,
   WorkType,
 } from '@/types/commite.types';
-import {
-  isAllowedTorInspectPair,
-  validateProjectRules,
-} from '@/utils/committeeRules';
+import { validateProjectRules } from '@/utils/committeeRules';
 import { formatFySeqLabel, fyOf } from '@/utils/fiscalYear';
 import {
   WORK_OTHER,
   WORK_TYPES,
   formatFullName,
+  formatPositionDisplay,
   getComPalettePair,
   normWorkType,
   normalizeCommitteeDisplayName,
   nv,
-  nvJoin,
 } from '@/utils/formatters';
 import { formatThaiDateFull, toIsoDate } from '@/utils/thaiDate';
 
@@ -345,19 +342,13 @@ export function ProjectFormModal({
 
   // Helper: find duplicate committee group(s) for a member in other committees of this project
   const findDuplicateGroup = (personId: string, currentComIdx: number): string => {
+    if (allowSameTorInspect) return '';
     const otherIndices: number[] = [];
     for (let i = 0; i < committees.length; i += 1) {
       if (i === currentComIdx) continue;
       if (committees[i].members.includes(personId)) {
         otherIndices.push(i);
       }
-    }
-    if (
-      allowSameTorInspect &&
-      otherIndices.length === 1 &&
-      isAllowedTorInspectPair(committees[currentComIdx], committees[otherIndices[0]])
-    ) {
-      return '';
     }
     return otherIndices.map((i) => committees[i].group_key).join(', ');
   };
@@ -445,14 +436,10 @@ export function ProjectFormModal({
 
   // Used-elsewhere map for MemberPickerModal
   const pickerUsedElsewhere = useMemo(() => {
-    if (pickerComIdx === null) return {};
-    const targetCom = committees[pickerComIdx];
+    if (pickerComIdx === null || allowSameTorInspect) return {};
     const groupsByPerson = new Map<string, CommitteeGroupKey[]>();
     committees.forEach((c, idx) => {
       if (idx === pickerComIdx) return;
-      if (allowSameTorInspect && targetCom && isAllowedTorInspectPair(targetCom, c)) {
-        return;
-      }
       for (const pid of c.members) {
         const list = groupsByPerson.get(pid);
         if (list) {
@@ -866,7 +853,7 @@ export function ProjectFormModal({
             </div>
           </div>
 
-          {/* ≤ 100,000 THB Rule 2 Exception Toggle */}
+          {/* Rule 2 Unlock Toggle (Option ก: Allow same person across ANY committees in project) */}
           <div
             className="md:col-span-2 rounded-xl p-4 flex items-start justify-between gap-4"
             style={{
@@ -886,17 +873,16 @@ export function ProjectFormModal({
                   id="proj-allow-tor-inspect-label"
                   className="text-sm font-bold text-[var(--text)]"
                 >
-                  วงเงินไม่เกิน 100,000 บาท (อนุญาตให้กรรมการร่างขอบเขตฯ/ราคากลาง และตรวจรับพัสดุ เป็นคนเดียวกันได้)
+                  ปลดล็อกการแต่งตั้งซ้ำคณะ (อนุญาตให้บุคลากร 1 คน เป็นกรรมการได้หลายคณะในโครงการนี้)
                 </span>
                 {allowSameTorInspect && (
                   <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">
-                    ≤ 100,000 บ.
+                    ปลดล็อกหลายคณะฯ
                   </span>
                 )}
               </div>
               <p className="text-xs text-[var(--muted)] leading-relaxed">
-                ผ่อนปรนเฉพาะกฎที่ 2 ระหว่างคณะกรรมการร่างขอบเขตฯ/ราคากลาง และคณะกรรมการตรวจรับพัสดุเท่านั้น
-                (ไม่รวมคณะพิจารณาผลฯ หรือการเป็นกรรมการ 3 คณะขึ้นไป และกฎเว้น 1 โครงการยังคงมีผลตามปกติ)
+                ผ่อนปรนกฎข้อ 2 ให้สามารถเลือกบุคลากรคนเดียวกันในหลายคณะกรรมการภายในโครงการนี้ได้ (กฎห้ามประเภทคณะซ้ำ และกฎเว้น 1 โครงการยังคงมีผลตามปกติ)
               </p>
             </div>
             <button
@@ -1261,8 +1247,10 @@ export function ProjectFormModal({
                                 const person = scoredResult.byId[pid];
                                 const fullName = person ? formatFullName(person) : pid;
                                 const posText = person
-                                  ? nvJoin([person.position_name, person.position_level_name], ' ') ||
-                                    '-'
+                                  ? formatPositionDisplay(
+                                      person.position_name,
+                                      person.position_level_name
+                                    )
                                   : '-';
                                 const unitText = person
                                   ? nv(person.division_name) ||

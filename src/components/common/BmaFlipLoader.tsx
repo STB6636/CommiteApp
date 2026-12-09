@@ -113,13 +113,13 @@ export function BmaFlipLoader({
         aria-busy="true"
         className={`fixed inset-0 z-[10040] bg-slate-950/45 backdrop-blur-xs flex items-center justify-center p-4 ${className}`}
       >
-        <div className="bg-white dark:bg-[#211B18] border border-[#EAE0D6] dark:border-[#3D322C] rounded-2xl px-8 py-6 shadow-2xl flex flex-col items-center gap-3.5 min-w-[220px]">
+        <div className="bg-white dark:bg-[#1D2218] border border-[#D8DEC9] dark:border-[#343E2B] rounded-2xl px-8 py-6 shadow-2xl flex flex-col items-center gap-3.5 min-w-[220px]">
           <div className="bma-flip-loader" style={spinnerStyle} aria-hidden="true" />
-          <p className="text-sm font-bold text-[#7C2D12] dark:text-[#FFF7ED] text-center leading-snug">
+          <p className="text-sm font-bold text-[#455230] dark:text-[#F2F4EC] text-center leading-snug">
             {effectiveMessage}
           </p>
           {subtitle && (
-            <p className="text-xs text-slate-500 dark:text-[#B89F8D] -mt-2 text-center">
+            <p className="text-xs text-slate-500 dark:text-[#A6B297] -mt-2 text-center">
               {subtitle}
             </p>
           )}
@@ -137,14 +137,14 @@ export function BmaFlipLoader({
       <div
         role="status"
         aria-live="polite"
-        className={`fixed inset-0 z-[10030] flex flex-col items-center justify-center gap-5 p-6 bg-gradient-to-br from-[#4A3A33] via-[#6F584D] to-[#C97A57] dark:from-[#171311] dark:via-[#29201C] dark:to-[#4D3226] text-white ${className}`}
+        className={`fixed inset-0 z-[10030] flex flex-col items-center justify-center gap-5 p-6 bg-gradient-to-br from-[#455230] via-[#52613A] to-[#637545] dark:from-[#141811] dark:via-[#232C1B] dark:to-[#3E4B2D] text-white ${className}`}
       >
         <div className="bma-flip-loader drop-shadow-xl" style={spinnerStyle} aria-hidden="true" />
         <div className="text-center space-y-1.5">
           <p className="text-base sm:text-lg font-extrabold tracking-tight">
             {message ?? 'ระบบบริหารจัดการรายชื่อคณะกรรมการ'}
           </p>
-          {subtitle && <p className="text-xs sm:text-sm text-orange-100/90">{subtitle}</p>}
+          {subtitle && <p className="text-xs sm:text-sm text-[#EBEBD8]/90">{subtitle}</p>}
         </div>
         <div className="ld-bar bg-white/25">
           <span />
@@ -162,10 +162,10 @@ export function BmaFlipLoader({
       >
         <div className="bma-flip-loader" style={spinnerStyle} aria-hidden="true" />
         <div className="min-w-0">
-          <p className="text-xs sm:text-sm font-bold text-[#7C2D12] dark:text-[#FED7AA]">
+          <p className="text-xs sm:text-sm font-bold text-[#455230] dark:text-[#D6DEC4]">
             {effectiveMessage}
           </p>
-          {subtitle && <p className="text-[11px] text-slate-500 dark:text-[#B89F8D]">{subtitle}</p>}
+          {subtitle && <p className="text-[11px] text-slate-500 dark:text-[#A6B297]">{subtitle}</p>}
         </div>
       </div>
     );
@@ -179,11 +179,11 @@ export function BmaFlipLoader({
       className={`min-h-[54vh] flex flex-col items-center justify-center gap-4 text-center p-6 ${className}`}
     >
       <div className="bma-flip-loader" style={spinnerStyle} aria-hidden="true" />
-      <p className="text-sm sm:text-base font-bold text-[#7C2D12] dark:text-[#FFF7ED]">
+      <p className="text-sm sm:text-base font-bold text-[#455230] dark:text-[#F2F4EC]">
         {effectiveMessage}
       </p>
       {subtitle && (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FBECE3] dark:bg-[#38251C] text-[#9A5538] dark:text-[#F3C4A8]">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#EBEBD8] dark:bg-[#2B3522] text-[#455230] dark:text-[#D6DEC4]">
           {subtitle}
         </span>
       )}

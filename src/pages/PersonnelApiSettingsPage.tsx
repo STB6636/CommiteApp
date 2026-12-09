@@ -160,7 +160,7 @@ export function PersonnelApiSettingsPage() {
               type="button"
               onClick={() => void handleRefresh()}
               disabled={isRefreshing || saving}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#EAE0D6] dark:border-[#3D322C] bg-white dark:bg-[#2B231F] hover:bg-[#FAF7F4] dark:hover:bg-[#38251C] text-xs font-bold text-slate-700 dark:text-[#FAF4EE] transition disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#D8DEC9] dark:border-[#343E2B] bg-white dark:bg-[#262D20] hover:bg-[#F6F6EC] dark:hover:bg-[#2B3522] text-xs font-bold text-slate-700 dark:text-[#F2F4EC] transition disabled:opacity-60"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
               <span>รีเฟรชข้อมูลจาก Portal SSO</span>
@@ -169,7 +169,7 @@ export function PersonnelApiSettingsPage() {
               type="button"
               onClick={() => void handleSave()}
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#C97A57] to-[#9A5538] hover:from-[#B86B4B] hover:to-[#7A4632] text-white text-xs font-bold shadow-sm transition disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#637545] to-[#455230] hover:from-[#637545] hover:to-[#455230] text-white text-xs font-bold shadow-sm transition disabled:opacity-60"
             >
               <Save className="w-3.5 h-3.5" />
               <span>{saving ? 'กำลังบันทึก...' : 'บันทึกการตั้งค่า'}</span>
@@ -179,22 +179,22 @@ export function PersonnelApiSettingsPage() {
       />
 
       {/* Summary Strip */}
-      <div className="rounded-2xl border border-[#EAE0D6] dark:border-[#3D322C] bg-white dark:bg-[#211B18] p-4 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="rounded-2xl border border-[#D8DEC9] dark:border-[#343E2B] bg-white dark:bg-[#1D2218] p-4 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#FBECE3] dark:bg-[#38251C] text-[#9A5538] dark:text-[#E6A885] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#EBEBD8] dark:bg-[#2B3522] text-[#455230] dark:text-[#9BA685] flex items-center justify-center shrink-0">
             <Users className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-semibold text-slate-500 dark:text-[#B89F8D]">
+            <p className="text-xs font-semibold text-slate-500 dark:text-[#A4B094]">
               บุคลากรที่เปิดใช้งานในระบบ
             </p>
-            <p className="text-lg font-extrabold text-slate-800 dark:text-orange-50">
+            <p className="text-lg font-extrabold text-slate-800 dark:text-[#F2F4EC]">
               <span data-testid="enabled-personnel-summary">
                 {enabledPeopleCount.toLocaleString('th-TH')} / {totalPeopleCount.toLocaleString('th-TH')} คน
               </span>
               <span
                 data-testid="enabled-types-summary"
-                className="ml-2 text-xs font-semibold text-slate-500 dark:text-[#B89F8D]"
+                className="ml-2 text-xs font-semibold text-slate-500 dark:text-[#A4B094]"
               >
                 ({enabledTypeCount} / {groups.length} ประเภท)
               </span>
@@ -216,7 +216,7 @@ export function PersonnelApiSettingsPage() {
             type="button"
             onClick={handleClearAll}
             disabled={groups.length === 0 || saving}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#3D322C] bg-slate-50 dark:bg-[#2B231F] hover:bg-slate-100 dark:hover:bg-[#38251C] text-xs font-bold text-slate-600 dark:text-[#FAF4EE]/80 transition disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#343E2B] bg-slate-50 dark:bg-[#262D20] hover:bg-slate-100 dark:hover:bg-[#2B3522] text-xs font-bold text-slate-600 dark:text-[#F2F4EC]/80 transition disabled:opacity-50"
           >
             <Square className="w-3.5 h-3.5" />
             <span>ยกเลิกทั้งหมด</span>
@@ -235,25 +235,25 @@ export function PersonnelApiSettingsPage() {
       )}
 
       {/* Employment Type Toggle List */}
-      <div className="rounded-2xl border border-[#EAE0D6] dark:border-[#3D322C] bg-white dark:bg-[#211B18] overflow-hidden shadow-xs">
+      <div className="rounded-2xl border border-[#D8DEC9] dark:border-[#343E2B] bg-white dark:bg-[#1D2218] overflow-hidden shadow-xs">
         {groups.length === 0 ? (
-          <div className="p-8 text-center text-sm text-slate-500 dark:text-[#B89F8D]">
+          <div className="p-8 text-center text-sm text-slate-500 dark:text-[#A4B094]">
             ไม่พบข้อมูลบุคลากรจาก Portal SSO
           </div>
         ) : (
-          <ul className="divide-y divide-[#EAE0D6] dark:divide-[#3D322C]">
+          <ul className="divide-y divide-[#D8DEC9] dark:divide-[#343E2B]">
             {groups.map((group) => {
               const isEnabled = selectedTypes.has(group.name);
               return (
                 <li
                   key={group.name}
-                  className="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-orange-50/50 dark:hover:bg-[#281E18] transition"
+                  className="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-[#F5F6EE] dark:hover:bg-[#21281B] transition"
                 >
                   <div className="min-w-0 flex items-center gap-3">
-                    <span className="font-bold text-sm text-slate-800 dark:text-orange-50 truncate">
+                    <span className="font-bold text-sm text-slate-800 dark:text-[#F2F4EC] truncate">
                       {group.name}
                     </span>
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FBECE3] dark:bg-[#38251C] text-[#9A5538] dark:text-[#E6A885] shrink-0">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#EBEBD8] dark:bg-[#2B3522] text-[#455230] dark:text-[#9BA685] shrink-0">
                       {group.count.toLocaleString('th-TH')} คน
                     </span>
                   </div>
@@ -265,8 +265,8 @@ export function PersonnelApiSettingsPage() {
                     aria-label={group.name}
                     onClick={() => toggleType(group.name)}
                     disabled={saving}
-                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#C97A57] focus:ring-offset-2 dark:focus:ring-offset-[#211B18] disabled:opacity-50 ${
-                      isEnabled ? 'bg-[#C97A57]' : 'bg-slate-300 dark:bg-slate-700'
+                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#637545] focus:ring-offset-2 dark:focus:ring-offset-[#1D2218] disabled:opacity-50 ${
+                      isEnabled ? 'bg-[#637545]' : 'bg-slate-300 dark:bg-slate-700'
                     }`}
                   >
                     <span

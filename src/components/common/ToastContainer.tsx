@@ -11,27 +11,27 @@ const VARIANT_STYLES: Record<
   }
 > = {
   success: {
-    card: 'bg-white dark:bg-[#1F1712] border-emerald-200 dark:border-emerald-800/60',
+    card: 'bg-white dark:bg-[#1D2218] border-emerald-200 dark:border-emerald-800/60',
     iconWrap: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
     bar: 'bg-emerald-500',
     Icon: CheckCircle2,
   },
   error: {
-    card: 'bg-white dark:bg-[#1F1712] border-rose-200 dark:border-rose-800/60',
+    card: 'bg-white dark:bg-[#1D2218] border-rose-200 dark:border-rose-800/60',
     iconWrap: 'bg-rose-500/15 text-rose-600 dark:text-rose-400',
     bar: 'bg-rose-500',
     Icon: XCircle,
   },
   warning: {
-    card: 'bg-white dark:bg-[#1F1712] border-amber-200 dark:border-amber-800/60',
+    card: 'bg-white dark:bg-[#1D2218] border-amber-200 dark:border-amber-800/60',
     iconWrap: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
     bar: 'bg-amber-500',
     Icon: AlertTriangle,
   },
   info: {
-    card: 'bg-white dark:bg-[#211B18] border-[#EAE0D6] dark:border-[#3D322C]',
-    iconWrap: 'bg-[#C97A57]/15 text-[#B86B4B] dark:text-[#E6A885]',
-    bar: 'bg-gradient-to-r from-[#9A5538] to-[#C97A57]',
+    card: 'bg-white dark:bg-[#1D2218] border-[#D8DEC9] dark:border-[#343E2B]',
+    iconWrap: 'bg-[#637545]/15 text-[#637545] dark:text-[#9BA685]',
+    bar: 'bg-gradient-to-r from-[#455230] to-[#637545]',
     Icon: Info,
   },
 };
@@ -63,11 +63,11 @@ export function ToastContainer() {
 
               <div className="min-w-0 flex-1 pt-0.5">
                 {item.title && (
-                  <p className="text-xs font-extrabold text-slate-900 dark:text-[#FFF7ED] leading-tight mb-0.5">
+                  <p className="text-xs font-extrabold text-slate-900 dark:text-[#F2F4EC] leading-tight mb-0.5">
                     {item.title}
                   </p>
                 )}
-                <p className="text-xs sm:text-[13px] font-semibold text-slate-700 dark:text-orange-100/90 leading-snug break-words">
+                <p className="text-xs sm:text-[13px] font-semibold text-slate-700 dark:text-[#EBEBD8]/90 leading-snug break-words">
                   {item.message}
                 </p>
               </div>
@@ -76,14 +76,14 @@ export function ToastContainer() {
                 type="button"
                 onClick={() => dismissToast(item.id)}
                 aria-label="ปิดการแจ้งเตือน"
-                className="w-6 h-6 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-orange-100 hover:bg-orange-50 dark:hover:bg-white/10 flex items-center justify-center shrink-0 transition"
+                className="w-6 h-6 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-[#EBEBD8] hover:bg-[#EBEBD8]/60 dark:hover:bg-white/10 flex items-center justify-center shrink-0 transition"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
 
             {item.duration > 0 && (
-              <div className="h-1 w-full bg-slate-100 dark:bg-[#2A1D15]">
+              <div className="h-1 w-full bg-slate-100 dark:bg-[#262D20]">
                 <div
                   className={`h-full w-full bma-toast-progress ${style.bar}`}
                   style={{ animationDuration: `${item.duration}ms` }}

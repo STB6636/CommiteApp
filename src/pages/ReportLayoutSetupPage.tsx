@@ -181,7 +181,7 @@ export function ReportLayoutSetupPage() {
       no: '1',
       fySeq: '1/2569',
       fullName: 'นายสมชาย ใจดี',
-      position: 'นักวิชาการพัสดุ ชำนาญการ',
+      position: 'นักวิชาการพัสดุชำนาญการ',
       posType: 'ประเภทวิชาการ',
       unit: 'สำนักงานเลขานุการ › ฝ่ายบริหารงานทั่วไป',
       jobs: '4',
@@ -207,7 +207,7 @@ export function ReportLayoutSetupPage() {
       ? '#16A34A'
       : totalPercent > 100
         ? '#DC2626'
-        : '#C97A57';
+        : '#637545';
 
   const tabLabel = activeTab === 'overview' ? 'รายงานภาพรวม' : 'รายงานรายบุคคล';
   const tagHint =
@@ -433,7 +433,7 @@ export function ReportLayoutSetupPage() {
                   value={Math.max(4, Math.min(60, col.width))}
                   onChange={(e) => handleWidthChange(col.key, Number(e.target.value))}
                   aria-label={`สไลเดอร์ความกว้าง ${col.label}`}
-                  className="w-full accent-[#C97A57] cursor-pointer h-1.5"
+                  className="w-full accent-[#637545] cursor-pointer h-1.5"
                 />
               </div>
             ))}
@@ -485,7 +485,7 @@ export function ReportLayoutSetupPage() {
               <div
                 className="rounded-xl p-4 shadow-inner overflow-x-auto"
                 style={{
-                  backgroundColor: isDark ? '#1A1410' : '#FFFFFF',
+                  backgroundColor: isDark ? '#141811' : '#FFFFFF',
                   border: '1px solid var(--border)',
                 }}
               >

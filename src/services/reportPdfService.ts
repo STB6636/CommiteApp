@@ -8,6 +8,7 @@ import { fyLabel, fyRangeText } from '@/utils/fiscalYear';
 import {
   WORK_OTHER,
   formatFullName,
+  formatPositionDisplay,
   normWorkType,
   normalizeCommitteeDisplayName,
   nv,
@@ -18,7 +19,7 @@ import { formatThaiDateFull, formatThaiDateShort } from '@/utils/thaiDate';
 export const DEFAULT_OVERVIEW_COLS: ReadonlyArray<ReportColumnConfig> = [
   { key: 'no', label: 'ที่', width: 6, enabled: true },
   { key: 'fullName', label: 'ชื่อ-นามสกุล', width: 26, enabled: true },
-  { key: 'position', label: 'ตำแหน่ง / ระดับ', width: 22, enabled: true },
+  { key: 'position', label: 'ตำแหน่ง', width: 22, enabled: true },
   { key: 'posType', label: 'ประเภทบุคลากร', width: 16, enabled: true },
   { key: 'unit', label: 'สังกัด', width: 22, enabled: false },
   { key: 'jobs', label: 'จำนวนแต่งตั้ง', width: 15, enabled: true },
@@ -72,19 +73,19 @@ interface ReportTableThemeTokens {
 const REPORT_TABLE_THEMES: Record<ReportTableThemeKey, ReportTableThemeTokens> = {
   orange: {
     font: "'Sarabun', 'TH SarabunPSK', sans-serif",
-    headBg: '#B56545',
+    headBg: '#637545',
     headTx: '#FFFFFF',
     headSizePt: 11,
     bodyTx: '#1F2937',
     bodySizePt: 10.5,
     rowBg: '#FFFFFF',
-    zebraBg: '#FAF7F4',
-    sumBg: '#FFEDD5',
-    sumTx: '#7C2D12',
-    groupBg: '#FED7AA',
-    groupTx: '#7C2D12',
-    line: '#E6C2A8',
-    accent: '#B56545',
+    zebraBg: '#F6F6EC',
+    sumBg: '#EBEBD8',
+    sumTx: '#455230',
+    groupBg: '#E2E7D3',
+    groupTx: '#455230',
+    line: '#C8D1B8',
+    accent: '#637545',
   },
   green: {
     font: "'Sarabun', 'TH SarabunPSK', sans-serif",
@@ -508,7 +509,7 @@ export function buildOverviewReportHtml(input: OverviewReportHtmlInput): string 
               break;
             }
             case 'position':
-              cellHtml = escapeHtml(nvJoin([p.position_name, p.position_level_name], ' ') || '-');
+              cellHtml = escapeHtml(formatPositionDisplay(p.position_name, p.position_level_name));
               break;
             case 'posType':
               cellHtml = escapeHtml(nv(p.position_type_name) || nv(p.employment_type_name) || '-');
@@ -735,7 +736,7 @@ export function buildPersonReportHtml(input: PersonReportHtmlInput): string {
   }
 
   const fullName = formatFullName(input.person) || '-';
-  const posText = nvJoin([input.person.position_name, input.person.position_level_name], ' ') || '-';
+  const posText = formatPositionDisplay(input.person.position_name, input.person.position_level_name);
   const posTypeText =
     nv(input.person.position_type_name) || nv(input.person.employment_type_name) || '-';
   const unitText =
@@ -779,7 +780,7 @@ export function buildPersonReportHtml(input: PersonReportHtmlInput): string {
         <span class="meta-value"><strong>${escapeHtml(fullName)}</strong></span>
       </div>
       <div class="meta-item">
-        <span class="meta-label">ตำแหน่ง / ระดับ :</span>
+        <span class="meta-label">ตำแหน่ง :</span>
         <span class="meta-value">${escapeHtml(posText)}</span>
       </div>
       <div class="meta-item">

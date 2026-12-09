@@ -40,9 +40,9 @@ import { isOutStatus } from '@/utils/committeeRules';
 import { fyLabel, fyShort } from '@/utils/fiscalYear';
 import {
   formatFullName,
+  formatPositionDisplay,
   normalizeCommitteeDisplayName,
   nv,
-  nvJoin,
 } from '@/utils/formatters';
 import { toIsoDate } from '@/utils/thaiDate';
 
@@ -353,8 +353,7 @@ export function PersonnelDirectoryPage() {
         { header: 'ชื่อ', key: 'firstName', width: 18 },
         { header: 'นามสกุล', key: 'lastName', width: 20 },
         { header: 'ประเภทบุคลากร', key: 'posType', width: 20 },
-        { header: 'ตำแหน่ง', key: 'position', width: 26 },
-        { header: 'ระดับ', key: 'level', width: 18 },
+        { header: 'ตำแหน่ง', key: 'position', width: 28 },
         { header: 'สำนัก', key: 'bureau', width: 24 },
         { header: 'สำนักงาน/กอง', key: 'office', width: 24 },
         { header: 'ส่วน/ฝ่าย', key: 'department', width: 24 },
@@ -369,7 +368,7 @@ export function PersonnelDirectoryPage() {
       headerRow.fill = {
         type: 'pattern',
         pattern: 'solid',
-        fgColor: { argb: 'FFB56545' },
+        fgColor: { argb: 'FF637545' },
       };
       headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
       headerRow.height = 24;
@@ -380,8 +379,7 @@ export function PersonnelDirectoryPage() {
           firstName: nv(p.first_name),
           lastName: nv(p.last_name),
           posType: nv(p.position_type_name) || nv(p.employment_type_name),
-          position: nv(p.position_name),
-          level: nv(p.position_level_name),
+          position: formatPositionDisplay(p.position_name, p.position_level_name),
           bureau: nv(p.bureau_name),
           office: nv(p.office_name),
           department: nv(p.department_name),
@@ -450,11 +448,11 @@ export function PersonnelDirectoryPage() {
       },
       {
         key: 'position',
-        label: 'ตำแหน่ง / ระดับ',
+        label: 'ตำแหน่ง',
         tw: 'position',
         render: (p) => (
           <span className="text-xs text-[var(--muted)] break-words">
-            {nvJoin([p.position_name, p.position_level_name], ' ') || '-'}
+            {formatPositionDisplay(p.position_name, p.position_level_name)}
           </span>
         ),
       },
@@ -531,13 +529,13 @@ export function PersonnelDirectoryPage() {
       },
       {
         key: 'position_name',
-        label: 'ตำแหน่ง / ระดับ',
+        label: 'ตำแหน่ง',
         tw: 'position',
-        sortValue: (p) => nvJoin([p.position_name, p.position_level_name], ' '),
-        searchValue: (p) => nvJoin([p.position_name, p.position_level_name], ' '),
+        sortValue: (p) => formatPositionDisplay(p.position_name, p.position_level_name),
+        searchValue: (p) => formatPositionDisplay(p.position_name, p.position_level_name),
         render: (p) => (
           <span className="text-xs text-[var(--muted)] break-words">
-            {nvJoin([p.position_name, p.position_level_name], ' ') || '-'}
+            {formatPositionDisplay(p.position_name, p.position_level_name)}
           </span>
         ),
       },

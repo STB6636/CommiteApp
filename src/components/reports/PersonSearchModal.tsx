@@ -6,7 +6,7 @@ import type { ScoredPersonnelRow } from '@/services/personnelScoreService';
 import { toast } from '@/stores/useToastStore';
 import type { PortalOrgUnitRow } from '@/types/sso.types';
 import { isOutStatus } from '@/utils/committeeRules';
-import { formatFullName, nv, nvJoin } from '@/utils/formatters';
+import { formatFullName, formatPositionDisplay, nv } from '@/utils/formatters';
 
 export type PersonSearchStatusMode = 'active' | 'served' | 'all';
 
@@ -339,7 +339,7 @@ export function PersonSearchModal({
             filteredList.map((p) => {
               const selected = pickedId === p.id;
               const fullName = formatFullName(p);
-              const posText = nvJoin([p.position_name, p.position_level_name], ' ') || '-';
+              const posText = formatPositionDisplay(p.position_name, p.position_level_name);
               const unitText =
                 nv(p.division_name) || nv(p.department_name) || nv(p.office_name) || '-';
 

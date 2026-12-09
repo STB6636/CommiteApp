@@ -28,6 +28,7 @@ import {
   DEFAULT_PERSON_COLS,
   buildPersonReportHtml,
   parseReportCols,
+  printHtmlViaHiddenIframe,
 } from '@/services/reportPdfService';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { toast } from '@/stores/useToastStore';
@@ -38,6 +39,7 @@ import {
   GRAD_L,
   WORK_OTHER,
   formatFullName,
+  formatPositionDisplay,
   getComPalettePair,
   getWorkColorMeta,
   normWorkType,
@@ -266,13 +268,10 @@ export function MyReportPage() {
     [isDark]
   );
 
-  const handleOpenPdf = () => {
-    if (!person) {
-      toast.warning('ไม่พบข้อมูลบุคลากรของท่าน');
-      return;
-    }
+  const buildPersonHtml = () => {
+    if (!person) return null;
     const cols = parseReportCols(settings.rptColsPerson, DEFAULT_PERSON_COLS);
-    const html = buildPersonReportHtml({
+    return buildPersonReportHtml({
       person,
       items: person.history,
       tagsByProjectId,
@@ -284,8 +283,27 @@ export function MyReportPage() {
       logoUrl,
       theme: 'orange',
     });
+  };
+
+  const handleOpenPdf = () => {
+    const html = buildPersonHtml();
+    if (!html) {
+      toast.warning('ไม่พบข้อมูลบุคลากรของท่าน');
+      return;
+    }
     setPdfHtml(html);
     setPdfOpen(true);
+  };
+
+  const handleDirectPrint = () => {
+    const html = buildPersonHtml();
+    if (!html) {
+      toast.warning('ไม่พบข้อมูลบุคลากรของท่าน');
+      return;
+    }
+    void printHtmlViaHiddenIframe(html).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'สั่งพิมพ์เอกสารไม่สำเร็จ');
+    });
   };
 
   if (!myPersonId) {
@@ -333,7 +351,7 @@ export function MyReportPage() {
           <>
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={handleDirectPrint}
               disabled={!person}
               className="bma-btn-outline !py-1.5 !px-3 !text-xs no-print"
             >
@@ -380,7 +398,7 @@ export function MyReportPage() {
           </button>
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={handleDirectPrint}
             disabled={!person}
             className="bma-btn-outline"
           >
@@ -419,7 +437,7 @@ export function MyReportPage() {
                   {fullName}
                 </p>
                 <p className="text-xs text-[var(--muted)] mt-0.5 break-words">
-                  {nvJoin([person.position_name, person.position_level_name], ' ') || '-'} ·{' '}
+                  {formatPositionDisplay(person.position_name, person.position_level_name)} ·{' '}
                   {nv(person.position_type_name) || nv(person.employment_type_name) || '-'}
                 </p>
                 <p className="text-[11px] text-[var(--muted)] mt-0.5 break-words">

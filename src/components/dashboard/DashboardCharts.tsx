@@ -143,9 +143,9 @@ export function DashboardCharts({
     return palette.map(([, accent]) => accent);
   }, [isDark]);
 
-  const tickColor = isDark ? '#D6C3B4' : '#475569';
-  const gridColor = isDark ? '#3D322C' : '#EAE0D6';
-  const borderColor = isDark ? '#1F1712' : '#FFFFFF';
+  const tickColor = isDark ? '#A6B297' : '#475569';
+  const gridColor = isDark ? '#343E2B' : '#D8DEC9';
+  const borderColor = isDark ? '#1D2218' : '#FFFFFF';
 
   const workConfig = useMemo<ChartConfiguration<'doughnut'>>(() => {
     const labels = workTypeData.map((d) => d.label);
@@ -204,7 +204,7 @@ export function DashboardCharts({
     const values = natureData.map((d) => d.value);
     const total = values.reduce((sum, v) => sum + Number(v || 0), 0);
     const natureColors = labels.map((label, idx) => {
-      if (label === 'ภายในสังกัด') return isDark ? '#E6A885' : '#C97A57';
+      if (label === 'ภายในสังกัด') return isDark ? '#9BA685' : '#637545';
       if (label === 'ภายนอกสังกัด') return isDark ? '#2DD4BF' : '#0F766E';
       return themeColors[idx % themeColors.length];
     });

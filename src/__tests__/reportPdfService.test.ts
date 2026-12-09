@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import type {
+  PersonAppointmentItem,
+  ScoredPersonnelRow,
+} from '@/services/personnelScoreService';
 import {
   DEFAULT_OVERVIEW_COLS,
   DEFAULT_PERSON_COLS,
@@ -7,10 +11,7 @@ import {
   escapeHtml,
   parseReportCols,
 } from '@/services/reportPdfService';
-import type {
-  PersonAppointmentItem,
-  ScoredPersonnelRow,
-} from '@/services/personnelScoreService';
+import { formatPositionDisplay } from '@/utils/formatters';
 
 function makePerson(overrides: Partial<ScoredPersonnelRow> = {}): ScoredPersonnelRow {
   return {
@@ -131,7 +132,7 @@ describe('Phase 6: reportPdfService (parseReportCols, A4 HTML builders & XSS saf
       printedAt: '2026-01-15',
     });
 
-    expect(htmlOrange).toContain('#B56545');
+    expect(htmlOrange).toContain('#637545');
     expect(htmlOrange).toContain('สำนักงานตรวจและบังคับการ');
     expect(htmlOrange).toContain('&lt;img src=x onerror=alert(1)&gt;สมชาย');
     expect(htmlOrange).not.toContain('<img src=x onerror=alert(1)>');
@@ -189,5 +190,24 @@ describe('Phase 6: reportPdfService (parseReportCols, A4 HTML builders & XSS saf
     expect(idxNew).toBeGreaterThan(-1);
     expect(idxOld).toBeLessThan(idxNew);
     expect(html).toContain('3.5');
+    expect(html).toContain('ตำแหน่ง :');
+    expect(html).toContain('เจ้าพนักงานเทศกิจชำนาญงาน');
+  });
+
+  it('formatPositionDisplay concatenates position + level without space and handles empty/placeholder values', () => {
+    expect(formatPositionDisplay('เจ้าพนักงานเทศกิจ', 'ปฏิบัติการ')).toBe(
+      'เจ้าพนักงานเทศกิจปฏิบัติการ'
+    );
+    expect(formatPositionDisplay('นักวิชาการคอมพิวเตอร์', 'ชำนาญการ')).toBe(
+      'นักวิชาการคอมพิวเตอร์ชำนาญการ'
+    );
+    expect(formatPositionDisplay('เจ้าพนักงานเทศกิจ', '-')).toBe('เจ้าพนักงานเทศกิจ');
+    expect(formatPositionDisplay('เจ้าพนักงานเทศกิจ', 'ไม่มีระดับ')).toBe('เจ้าพนักงานเทศกิจ');
+    expect(formatPositionDisplay('', 'ชำนาญการ')).toBe('ชำนาญการ');
+    expect(formatPositionDisplay('-', null)).toBe('-');
+    expect(formatPositionDisplay(undefined, undefined)).toBe('-');
+
+    const posCol = DEFAULT_OVERVIEW_COLS.find((c) => c.key === 'position');
+    expect(posCol?.label).toBe('ตำแหน่ง');
   });
 });

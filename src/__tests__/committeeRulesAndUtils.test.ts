@@ -316,8 +316,8 @@ describe('Phase 3: Committee Rule Engine, Scoring, Portal Pool & Drive Bridge', 
       expect(allUnlocked.warns[0]).toContain('[ปลดล็อก]');
     });
 
-    it('Rule 2 (≤ 100,000 THB exception): allows TOR/ราคากลาง + ตรวจรับ overlap when allowSameTorInspect is true, but still blocks TOR+พิจารณาผล or 3-committee overlap', () => {
-      // Helper classification checks (including ctypeOther and isAllowedTorInspectPair)
+    it('Rule 2 (Option ก — ปลดล็อกหลายคณะฯ): allows same person across ANY committees in the same project when allowSameTorInspect is true, while keeping Rule 1 & Rule 3 enforced', () => {
+      // Helper classification checks (still exported for backward compatibility)
       expect(isTorOrPriceCommittee('ร่างขอบเขตฯและราคากลาง')).toBe(true);
       expect(isTorOrPriceCommittee('กำหนดราคากลาง')).toBe(true);
       expect(isTorOrPriceCommittee('คณะกรรมการจัดทำ TOR')).toBe(true);
@@ -351,7 +351,7 @@ describe('Phase 3: Committee Rule Engine, Scoring, Portal Pool & Drive Bridge', 
         )
       ).toBe(false);
 
-      // Allowed: TOR + ตรวจรับ (and reverse order) with allowSameTorInspect: true
+      // Allowed: TOR + ตรวจรับ with allowSameTorInspect: true
       const allowedRes = validateProjectRules({
         committees: [
           { group_key: 'ก', ctype: 'ร่างขอบเขตฯและราคากลาง', members: ['u1'] },
@@ -366,26 +366,11 @@ describe('Phase 3: Committee Rule Engine, Scoring, Portal Pool & Drive Bridge', 
       expect(allowedRes.errors).toHaveLength(0);
       expect(allowedRes.duplicatePersonMap).toEqual({});
       expect(allowedRes.warns).toHaveLength(1);
-      expect(allowedRes.warns[0]).toContain('[ข้อยกเว้น ≤ 100,000 บ.]');
+      expect(allowedRes.warns[0]).toContain('[ปลดล็อกหลายคณะฯ]');
       expect(allowedRes.warns[0]).toContain('นายสมชาย ใจดี');
 
-      // Reverse order: ตรวจรับ + TOR
-      const reverseRes = validateProjectRules({
-        committees: [
-          { group_key: 'ก', ctype: 'ตรวจรับพัสดุ', members: ['u1'] },
-          { group_key: 'ข', ctype: 'จัดทำ TOR', members: ['u1'] },
-        ],
-        projects: baseProjects,
-        members: baseMembers,
-        personnelById,
-        allowSameTorInspect: true,
-      });
-      expect(reverseRes.valid).toBe(true);
-      expect(reverseRes.errors).toHaveLength(0);
-      expect(reverseRes.warns[0]).toContain('[ข้อยกเว้น ≤ 100,000 บ.]');
-
-      // Blocked: TOR + พิจารณาผลฯ even with allowSameTorInspect: true
-      const blockedBidRes = validateProjectRules({
+      // Allowed: TOR + พิจารณาผลฯ with allowSameTorInspect: true (Option ก relaxes Rule 2 for ALL committees)
+      const allowedBidRes = validateProjectRules({
         committees: [
           { group_key: 'ก', ctype: 'ร่างขอบเขตฯและราคากลาง', members: ['u1'] },
           { group_key: 'ข', ctype: 'พิจารณาผลการประกวดราคาอิเล็กทรอนิกส์', members: ['u1'] },
@@ -395,12 +380,13 @@ describe('Phase 3: Committee Rule Engine, Scoring, Portal Pool & Drive Bridge', 
         personnelById,
         allowSameTorInspect: true,
       });
-      expect(blockedBidRes.valid).toBe(false);
-      expect(blockedBidRes.errors).toHaveLength(1);
-      expect(blockedBidRes.duplicatePersonMap).toEqual({ u1: ['ก', 'ข'] });
+      expect(allowedBidRes.valid).toBe(true);
+      expect(allowedBidRes.errors).toHaveLength(0);
+      expect(allowedBidRes.duplicatePersonMap).toEqual({});
+      expect(allowedBidRes.warns[0]).toContain('[ปลดล็อกหลายคณะฯ]');
 
-      // Blocked: 3-committee overlap (TOR + ตรวจรับ + พิจารณาผลฯ) even with allowSameTorInspect: true
-      const blockedThreeRes = validateProjectRules({
+      // Allowed: 3-committee overlap (TOR + ตรวจรับ + พิจารณาผลฯ) with allowSameTorInspect: true
+      const allowedThreeRes = validateProjectRules({
         committees: [
           { group_key: 'ก', ctype: 'ร่างขอบเขตฯและราคากลาง', members: ['u1'] },
           { group_key: 'ข', ctype: 'ตรวจรับพัสดุ', members: ['u1'] },
@@ -411,9 +397,39 @@ describe('Phase 3: Committee Rule Engine, Scoring, Portal Pool & Drive Bridge', 
         personnelById,
         allowSameTorInspect: true,
       });
-      expect(blockedThreeRes.valid).toBe(false);
-      expect(blockedThreeRes.errors.length).toBeGreaterThanOrEqual(1);
-      expect(blockedThreeRes.duplicatePersonMap).toEqual({ u1: ['ก', 'ข', 'ค'] });
+      expect(allowedThreeRes.valid).toBe(true);
+      expect(allowedThreeRes.errors).toHaveLength(0);
+      expect(allowedThreeRes.duplicatePersonMap).toEqual({});
+      expect(allowedThreeRes.warns[0]).toContain('[ปลดล็อกหลายคณะฯ]');
+      expect(allowedThreeRes.warns[0]).toContain('3 คณะ');
+
+      // Rule 1 (duplicate committee type) is STILL strictly enforced even with allowSameTorInspect: true
+      const rule1StillBlocked = validateProjectRules({
+        committees: [
+          { group_key: 'ก', ctype: 'ตรวจรับพัสดุ', members: ['u1'] },
+          { group_key: 'ข', ctype: 'ตรวจรับพัสดุ', members: ['u1'] },
+        ],
+        projects: baseProjects,
+        members: baseMembers,
+        personnelById,
+        allowSameTorInspect: true,
+      });
+      expect(rule1StillBlocked.valid).toBe(false);
+      expect(rule1StillBlocked.errors.some((e) => e.includes('ถูกเลือกซ้ำในโครงการเดียวกัน'))).toBe(true);
+
+      // Rule 3 (gap 1 project) is STILL strictly enforced even with allowSameTorInspect: true
+      const rule3StillBlocked = validateProjectRules({
+        committees: [
+          { group_key: 'ก', ctype: 'ร่างขอบเขตฯและราคากลาง', members: ['u2'] },
+          { group_key: 'ข', ctype: 'ตรวจรับพัสดุ', members: ['u2'] },
+        ],
+        projects: baseProjects,
+        members: baseMembers,
+        personnelById,
+        allowSameTorInspect: true,
+      });
+      expect(rule3StillBlocked.valid).toBe(false);
+      expect(rule3StillBlocked.errors.some((e) => e.includes('ต้องเว้น 1 โครงการ'))).toBe(true);
     });
 
     it('Rule 3: enforces gap-1 across ALL committee types, tracks lockedPersonIds, and handles unlockAll/com.unlock + existingProjectId', () => {

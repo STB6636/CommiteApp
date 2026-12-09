@@ -31,6 +31,7 @@ import {
   DEFAULT_PERSON_COLS,
   buildPersonReportHtml,
   parseReportCols,
+  printHtmlViaHiddenIframe,
 } from '@/services/reportPdfService';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { toast } from '@/stores/useToastStore';
@@ -41,6 +42,7 @@ import {
   GRAD_L,
   WORK_OTHER,
   formatFullName,
+  formatPositionDisplay,
   getComPalettePair,
   getWorkColorMeta,
   normWorkType,
@@ -137,7 +139,7 @@ export function MyProfilePage() {
     return [
       ['ชื่อ-นามสกุล', formatFullName(person)],
       ['ประเภทบุคลากร', nv(person.position_type_name) || nv(person.employment_type_name)],
-      ['ตำแหน่ง / ระดับ', nvJoin([person.position_name, person.position_level_name], ' ')],
+      ['ตำแหน่ง', formatPositionDisplay(person.position_name, person.position_level_name)],
       ['สำนักงาน / กอง', nv(person.office_name)],
       ['ส่วน / ฝ่าย', nv(person.department_name)],
       ['กลุ่มงาน', nv(person.division_name)],
@@ -280,13 +282,10 @@ export function MyProfilePage() {
     [isDark]
   );
 
-  const handleOpenPdf = () => {
-    if (!person) {
-      toast.warning('ไม่พบข้อมูลบุคลากรของท่าน');
-      return;
-    }
+  const buildPersonHtml = () => {
+    if (!person) return null;
     const cols = parseReportCols(settings.rptColsPerson, DEFAULT_PERSON_COLS);
-    const html = buildPersonReportHtml({
+    return buildPersonReportHtml({
       person,
       items: person.history,
       tagsByProjectId,
@@ -298,8 +297,27 @@ export function MyProfilePage() {
       logoUrl: settings.logoUrl || logoUrl,
       theme: 'orange',
     });
+  };
+
+  const handleOpenPdf = () => {
+    const html = buildPersonHtml();
+    if (!html) {
+      toast.warning('ไม่พบข้อมูลบุคลากรของท่าน');
+      return;
+    }
     setPdfHtml(html);
     setPdfOpen(true);
+  };
+
+  const handleDirectPrint = () => {
+    const html = buildPersonHtml();
+    if (!html) {
+      toast.warning('ไม่พบข้อมูลบุคลากรของท่าน');
+      return;
+    }
+    void printHtmlViaHiddenIframe(html).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'สั่งพิมพ์เอกสารไม่สำเร็จ');
+    });
   };
 
   if (!myPersonId) {
@@ -347,7 +365,7 @@ export function MyProfilePage() {
           <>
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={handleDirectPrint}
               disabled={!person}
               className="bma-btn-outline !py-1.5 !px-3 !text-xs no-print"
             >
@@ -393,7 +411,7 @@ export function MyProfilePage() {
               <div className="min-w-0 flex-1">
                 <p className="text-xl font-extrabold break-words leading-snug">{fullName}</p>
                 <p className="text-xs text-white/90 mt-0.5">
-                  {nvJoin([person.position_name, person.position_level_name], ' ') || '-'}
+                  {formatPositionDisplay(person.position_name, person.position_level_name)}
                 </p>
                 <p className="text-[11px] text-white/80 mt-0.5 break-words">
                   {nvJoin(

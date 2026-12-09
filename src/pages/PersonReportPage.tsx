@@ -32,6 +32,7 @@ import {
   DEFAULT_PERSON_COLS,
   buildPersonReportHtml,
   parseReportCols,
+  printHtmlViaHiddenIframe,
 } from '@/services/reportPdfService';
 import {
   isCommiteAdminOrAbove,
@@ -47,6 +48,7 @@ import {
   GRAD_L,
   WORK_OTHER,
   formatFullName,
+  formatPositionDisplay,
   getComPalettePair,
   getWorkColorMeta,
   normWorkType,
@@ -331,14 +333,10 @@ export function PersonReportPage() {
     [isDark]
   );
 
-  const handleOpenPdf = () => {
-    if (!selectedPerson) {
-      toast.warning('กรุณาเลือกบุคลากรก่อนพิมพ์รายงาน PDF');
-      if (isAdminOrAbove) setSearchOpen(true);
-      return;
-    }
+  const buildPersonHtml = () => {
+    if (!selectedPerson) return null;
     const cols = parseReportCols(settings.rptColsPerson, DEFAULT_PERSON_COLS);
-    const html = buildPersonReportHtml({
+    return buildPersonReportHtml({
       person: selectedPerson,
       items: selectedPerson.history,
       tagsByProjectId,
@@ -350,8 +348,29 @@ export function PersonReportPage() {
       logoUrl,
       theme: 'orange',
     });
+  };
+
+  const handleOpenPdf = () => {
+    const html = buildPersonHtml();
+    if (!html) {
+      toast.warning('กรุณาเลือกบุคลากรก่อนพิมพ์รายงาน PDF');
+      if (isAdminOrAbove) setSearchOpen(true);
+      return;
+    }
     setPdfHtml(html);
     setPdfOpen(true);
+  };
+
+  const handleDirectPrint = () => {
+    const html = buildPersonHtml();
+    if (!html) {
+      toast.warning('กรุณาเลือกบุคลากรก่อนพิมพ์รายงาน');
+      if (isAdminOrAbove) setSearchOpen(true);
+      return;
+    }
+    void printHtmlViaHiddenIframe(html).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'สั่งพิมพ์เอกสารไม่สำเร็จ');
+    });
   };
 
   if (scoresLoading) {
@@ -378,7 +397,7 @@ export function PersonReportPage() {
           <>
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={handleDirectPrint}
               disabled={!selectedPerson}
               className="bma-btn-outline !py-1.5 !px-3 !text-xs no-print"
             >
@@ -413,8 +432,10 @@ export function PersonReportPage() {
               <>
                 <p className="text-sm font-bold text-[var(--text)] break-words">{fullName}</p>
                 <p className="text-xs text-[var(--muted)] break-words">
-                  {nvJoin([selectedPerson.position_name, selectedPerson.position_level_name], ' ') ||
-                    '-'}{' '}
+                  {formatPositionDisplay(
+                    selectedPerson.position_name,
+                    selectedPerson.position_level_name
+                  )}{' '}
                   ·{' '}
                   {nvJoin(
                     [
@@ -489,8 +510,10 @@ export function PersonReportPage() {
                   </p>
                 )}
                 <p className="text-xs text-[var(--muted)] mt-0.5 break-words">
-                  {nvJoin([selectedPerson.position_name, selectedPerson.position_level_name], ' ') ||
-                    '-'}{' '}
+                  {formatPositionDisplay(
+                    selectedPerson.position_name,
+                    selectedPerson.position_level_name
+                  )}{' '}
                   ·{' '}
                   {nv(selectedPerson.position_type_name) ||
                     nv(selectedPerson.employment_type_name) ||

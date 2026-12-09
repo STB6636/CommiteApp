@@ -21,6 +21,7 @@ import {
   GRAD_D,
   GRAD_L,
   formatFullName,
+  formatPositionDisplay,
   getComPalettePair,
   normalizeCommitteeDisplayName,
   nvJoin,
@@ -159,7 +160,7 @@ export function ProjectProfileModal({
       },
       {
         key: 'positionLabel',
-        label: 'ตำแหน่ง / ระดับ',
+        label: 'ตำแหน่ง',
         tw: 'position',
         render: (row) => (
           <span className="text-xs text-[var(--muted)] break-words">{row.positionLabel}</span>
@@ -250,9 +251,9 @@ export function ProjectProfileModal({
               {project.allow_same_tor_inspect && (
                 <span
                   className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100/95 text-emerald-900"
-                  title="วงเงินไม่เกิน 100,000 บาท (อนุญาตให้กรรมการร่างขอบเขตฯ/ราคากลาง และตรวจรับพัสดุ เป็นคนเดียวกันได้)"
+                  title="ปลดล็อกการแต่งตั้งซ้ำคณะ (อนุญาตให้บุคลากร 1 คน เป็นกรรมการได้หลายคณะในโครงการนี้)"
                 >
-                  ≤ 100,000 บ.
+                  ปลดล็อกหลายคณะฯ
                 </span>
               )}
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/25 text-white ml-auto">
@@ -323,14 +324,10 @@ export function ProjectProfileModal({
                     const p = personById.get(m.person_id);
                     const personName =
                       m.person_name || (p ? formatFullName(p) : '') || m.person_id;
-                    const positionLabel =
-                      nvJoin(
-                        [
-                          m.position_name ?? p?.position_name,
-                          m.position_level_name ?? p?.position_level_name,
-                        ],
-                        ' '
-                      ) || '-';
+                    const positionLabel = formatPositionDisplay(
+                      m.position_name ?? p?.position_name,
+                      m.position_level_name ?? p?.position_level_name
+                    );
                     const unitLabel =
                       m.unit_label ||
                       nvJoin([p?.office_name, p?.department_name, p?.division_name], ' › ') ||

@@ -266,9 +266,9 @@ export function ProjectsPage() {
                 {p.allow_same_tor_inspect && (
                   <span
                     className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200 no-underline"
-                    title="วงเงินไม่เกิน 100,000 บาท (อนุญาตให้กรรมการร่างขอบเขตฯ/ราคากลาง และตรวจรับพัสดุ เป็นคนเดียวกันได้)"
+                    title="ปลดล็อกการแต่งตั้งซ้ำคณะ (อนุญาตให้บุคลากร 1 คน เป็นกรรมการได้หลายคณะในโครงการนี้)"
                   >
-                    ≤ 100,000 บ.
+                    ปลดล็อกหลายคณะฯ
                   </span>
                 )}
               </div>

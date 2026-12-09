@@ -29,6 +29,7 @@ import {
   DEFAULT_OVERVIEW_COLS,
   buildOverviewReportHtml,
   parseReportCols,
+  printHtmlViaHiddenIframe,
   type OverviewReportGroup,
 } from '@/services/reportPdfService';
 import {
@@ -37,10 +38,11 @@ import {
   resolveEffectiveCommiteAdminScope,
   useAuthStore,
 } from '@/stores/useAuthStore';
+import { toast } from '@/stores/useToastStore';
 import { useUiStore } from '@/stores/useUiStore';
 import { isOutStatus } from '@/utils/committeeRules';
 import { fyLabel } from '@/utils/fiscalYear';
-import { GRAD_D, GRAD_L, TW, formatFullName, nv, nvJoin } from '@/utils/formatters';
+import { GRAD_D, GRAD_L, TW, formatFullName, formatPositionDisplay, nv } from '@/utils/formatters';
 
 const OV_DEPTH_KEY = 'stb_ovdepth';
 
@@ -437,9 +439,9 @@ export function OverviewReportPage() {
     return parts.join(' / ');
   }, [appliedFilter]);
 
-  const handleOpenPdf = () => {
+  const buildOverviewHtml = () => {
     const cols = parseReportCols(settings.rptColsOverview, DEFAULT_OVERVIEW_COLS);
-    const html = buildOverviewReportHtml({
+    return buildOverviewReportHtml({
       groups,
       fy: selectedFY,
       conditionText,
@@ -450,8 +452,17 @@ export function OverviewReportPage() {
       logoUrl,
       theme: 'orange',
     });
-    setPdfHtml(html);
+  };
+
+  const handleOpenPdf = () => {
+    setPdfHtml(buildOverviewHtml());
     setPdfOpen(true);
+  };
+
+  const handleDirectPrint = () => {
+    void printHtmlViaHiddenIframe(buildOverviewHtml()).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'สั่งพิมพ์เอกสารไม่สำเร็จ');
+    });
   };
 
   // Block User role
@@ -495,7 +506,7 @@ export function OverviewReportPage() {
           <>
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={handleDirectPrint}
               className="bma-btn-outline !py-1.5 !px-3 !text-xs no-print"
             >
               <Printer className="w-3.5 h-3.5" />
@@ -860,7 +871,7 @@ export function OverviewReportPage() {
                           ที่
                         </th>
                         <th style={{ width: TW.name }}>ชื่อ-นามสกุล</th>
-                        <th style={{ width: TW.position }}>ตำแหน่ง / ระดับ</th>
+                        <th style={{ width: TW.position }}>ตำแหน่ง</th>
                         <th style={{ width: TW.posType }}>ประเภทบุคลากร</th>
                         <th style={{ width: TW.jobs }} className="!text-center">
                           จำนวนแต่งตั้ง
@@ -902,7 +913,7 @@ export function OverviewReportPage() {
                             </div>
                           </td>
                           <td className="text-xs text-[var(--muted)] break-words">
-                            {nvJoin([p.position_name, p.position_level_name], ' ') || '-'}
+                            {formatPositionDisplay(p.position_name, p.position_level_name)}
                           </td>
                           <td>
                             <span

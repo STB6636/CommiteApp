@@ -39,6 +39,7 @@ import {
   WORK_OTHER,
   WORK_TYPES,
   formatFullName,
+  formatPositionDisplay,
   getComPalettePair,
   getWorkColorMeta,
   normWorkType,
@@ -363,7 +364,7 @@ export function DashboardPage() {
           id: m.id,
           personId: m.person_id,
           personName: formatFullName(person) || m.person_name || '-',
-          position: nvJoin([person?.position_name, person?.position_level_name], ' ') || '-',
+          position: formatPositionDisplay(person?.position_name, person?.position_level_name),
           unit:
             nvJoin([person?.office_name, person?.department_name, person?.division_name], ' › ') ||
             '-',

@@ -1,6 +1,6 @@
 /* ==========================================================================
    Commite App — Tailwind CSS v4 Entry + BMA Enterprise Design System V2.5
-   Theme: BMA Pastel Orange (โทนส้มพาสเทล กทม.)
+   Theme: Olive-Sage Nature Palette (#EBEBD8, #637545, #455230, #9BA685)
    Font: Google Font Sarabun | Icons: Lucide React + Font Awesome 6 Free
    ========================================================================== */
 @import "tailwindcss";
@@ -10,13 +10,13 @@
 /* Class-based Dark Mode (.dark on <html>) */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* BMA Enterprise Design System Tokens — Soft Pastel Terracotta Edition */
+/* BMA Enterprise Design System Tokens — Olive-Sage Nature Edition */
 @theme {
   --color-bma-gold: #F6DE51;
-  --color-bma-dark: #7A4632;
-  --color-bma-primary: #C97A57;
-  --color-bma-light: #E5A07D;
-  --color-bma-accent: #B86B4B;
+  --color-bma-dark: #455230;
+  --color-bma-primary: #637545;
+  --color-bma-light: #9BA685;
+  --color-bma-accent: #52613A;
   --font-sans: "Sarabun", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
