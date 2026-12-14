@@ -725,16 +725,16 @@ export function CommiteShell() {
             {/* Global Fiscal Year Selector (#fyPick) */}
             <label
               htmlFor="fyPick"
-              className="flex items-center gap-1.5 pl-2.5 pr-1.5 py-1.5 rounded-xl bg-white/18 hover:bg-white/25 border border-white/25 transition cursor-pointer"
+              className="relative inline-flex items-center gap-1.5 pl-2.5 pr-7 py-1.5 rounded-xl bg-[#2F5D62]/35 hover:bg-[#2F5D62]/50 border border-white/35 transition cursor-pointer shrink-0"
             >
-              <CalendarRange className="w-3.5 h-3.5 text-[#F6DE51] shrink-0" />
+              <CalendarRange className="w-3.5 h-3.5 text-[#F5F0BB] shrink-0" />
               <select
                 id="fyPick"
                 value={selectedFY}
                 onChange={(e) => handleFYChange(e.target.value)}
                 aria-label="เลือกปีงบประมาณ"
                 title="เลือกปีงบประมาณ"
-                className="bg-transparent text-white text-xs font-bold outline-none cursor-pointer pr-1"
+                className="appearance-none bg-transparent text-white text-xs font-bold leading-normal py-0.5 min-w-[84px] outline-none cursor-pointer whitespace-nowrap"
               >
                 <option value="all" className="text-slate-800 bg-white">
                   ทุกปีงบฯ
@@ -745,6 +745,10 @@ export function CommiteShell() {
                   </option>
                 ))}
               </select>
+              <ChevronDown
+                aria-hidden="true"
+                className="w-3.5 h-3.5 text-white/90 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"
+              />
             </label>
 
             {/* Theme Toggle */}
