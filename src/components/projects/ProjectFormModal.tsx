@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,
@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { ResponsiveModal } from '@/components/common/ResponsiveModal';
+import { ThaiDatePicker, focusInvalidThaiDateInput } from '@/components/common/ThaiDatePicker';
 import { ConflictConfirmDialog } from '@/components/projects/ConflictConfirmDialog';
 import { MemberPickerModal } from '@/components/projects/MemberPickerModal';
 import { useOptionalTheme } from '@/contexts/ThemeContext';
@@ -51,7 +52,7 @@ import {
   normalizeCommitteeDisplayName,
   nv,
 } from '@/utils/formatters';
-import { formatThaiDateFull, toIsoDate } from '@/utils/thaiDate';
+import { formatThaiDateFull, getTodayIsoBangkok, toIsoDate } from '@/utils/thaiDate';
 
 export interface ProjectFormModalProps {
   open: boolean;
@@ -137,6 +138,7 @@ export function ProjectFormModal({
   const hideBlockingLoader = useUiStore((s) => s.hideBlockingLoader);
 
   const isEdit = Boolean(project?.id);
+  const formBodyRef = useRef<HTMLDivElement | null>(null);
 
   // Form state
   const [name, setName] = useState('');
@@ -146,6 +148,7 @@ export function ProjectFormModal({
   const [workTypeOther, setWorkTypeOther] = useState('');
   const [nature, setNature] = useState<ProjectNature>('ภายในสังกัด');
   const [projDate, setProjDate] = useState('');
+  const [projDateInvalid, setProjDateInvalid] = useState(false);
   const [allowSameTorInspect, setAllowSameTorInspect] = useState(false);
   const [committees, setCommittees] = useState<DraftCommittee[]>([createBlankCommittee('ก')]);
   const [submitting, setSubmitting] = useState(false);
@@ -231,7 +234,7 @@ export function ProjectFormModal({
         isKnownWork ? project.work_type_other || '' : project.work_type_other || project.work_type || ''
       );
       setNature(project.nature === 'ภายนอกสังกัด' ? 'ภายนอกสังกัด' : 'ภายในสังกัด');
-      setProjDate(toIsoDate(project.proj_date) || toIsoDate(new Date()));
+      setProjDate(toIsoDate(project.proj_date) || getTodayIsoBangkok());
       setAllowSameTorInspect(Boolean(project.allow_same_tor_inspect));
 
       const hydratedComs: DraftCommittee[] =
@@ -265,11 +268,12 @@ export function ProjectFormModal({
       setWorkType('การจัดซื้อ');
       setWorkTypeOther('');
       setNature('ภายในสังกัด');
-      setProjDate(toIsoDate(new Date()));
+      setProjDate(getTodayIsoBangkok());
       setAllowSameTorInspect(false);
       setCommittees([createBlankCommittee('ก')]);
     }
 
+    setProjDateInvalid(false);
     setPickerComIdx(null);
     setConflictState({ open: false, errors: [], warns: [] });
   }, [open, project]);
@@ -565,6 +569,7 @@ export function ProjectFormModal({
   // Validate form & check 3 Core Committee Rules before saving
   const handleSubmit = async () => {
     if (submitting) return;
+    if (focusInvalidThaiDateInput(formBodyRef.current)) return;
 
     if (!name.trim()) {
       toast.error('กรุณากรอกชื่อโครงการ / กิจกรรม');
@@ -673,6 +678,7 @@ export function ProjectFormModal({
           </div>
         }
       >
+        <div ref={formBodyRef} className="space-y-5">
         {/* Project Basic Info */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="md:col-span-2">
@@ -804,21 +810,25 @@ export function ProjectFormModal({
             <label className="bma-label" htmlFor="proj-form-date">
               วันที่อนุมัติโครงการ <span className="text-red-500">*</span>
             </label>
-            <input
+            <ThaiDatePicker
               id="proj-form-date"
-              type="date"
               value={projDate}
-              onChange={(e) => setProjDate(e.target.value)}
-              className="bma-input"
+              onChange={setProjDate}
+              onInvalidChange={(invalid) => setProjDateInvalid(invalid)}
+              ariaLabel="วันที่อนุมัติโครงการ"
             />
             <div
               className="mt-2 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed"
               style={{ backgroundColor: 'var(--surface2)', border: '1px solid var(--border)' }}
             >
-              {!previewFy ? (
+              {projDateInvalid || !previewFy ? (
                 <span className="inline-flex items-center gap-1.5 text-red-600 dark:text-red-400 font-semibold">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span>กรุณาเลือกวันที่อนุมัติโครงการ</span>
+                  <span>
+                    {projDateInvalid
+                      ? 'กรุณาระบุวันที่อนุมัติโครงการ พ.ศ. ให้ถูกต้อง'
+                      : 'กรุณาเลือกวันที่อนุมัติโครงการ'}
+                  </span>
                 </span>
               ) : (
                 <div className="space-y-0.5">
@@ -1070,18 +1080,14 @@ export function ProjectFormModal({
                       <label className="bma-label" htmlFor={`com-order-date-${ci}`}>
                         วันที่คำสั่ง
                       </label>
-                      <input
+                      <ThaiDatePicker
                         id={`com-order-date-${ci}`}
-                        type="date"
                         value={com.order_date}
-                        onChange={(e) => updateCommittee(ci, { order_date: e.target.value })}
-                        className="bma-input !text-xs"
+                        onChange={(iso) => updateCommittee(ci, { order_date: iso })}
+                        compact
+                        showThaiPreview
+                        ariaLabel={`วันที่คำสั่ง คณะกรรมการชุดที่ ${ci + 1}`}
                       />
-                      {com.order_date && (
-                        <p className="text-[11px] text-[var(--muted)] mt-1">
-                          {formatThaiDateFull(com.order_date)}
-                        </p>
-                      )}
                     </div>
 
                     {/* PDF Upload */}
@@ -1328,6 +1334,7 @@ export function ProjectFormModal({
               );
             })}
           </div>
+        </div>
         </div>
       </ResponsiveModal>
 
